@@ -174,6 +174,8 @@ public sealed partial class SettingsViewModel : ObservableObject
             var staged = await _updateService.DownloadAndVerifyUpdateAsync(_latestUpdateResult, updatesDir, progress);
 
             UpdateStatusMessage = "Applying update and restarting...";
+            // Lepaskan single-instance mutex sebelum meluncurkan updater agar proses baru tidak terblokir
+            Program.ReleaseSingleInstanceLock();
             GitHubUpdateService.LaunchSelfReplaceUpdater(updatesDir, Environment.ProcessId, currentExe, staged);
             _requestAppExit();
         }

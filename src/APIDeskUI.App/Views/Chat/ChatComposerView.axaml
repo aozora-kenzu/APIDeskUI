@@ -187,7 +187,7 @@
                     <Button Background="Transparent" BorderThickness="0" Padding="0" Width="14" Height="14" Cursor="Hand"
                             Command="{Binding $parent[UserControl].DataContext.RemoveAttachmentCommand}"
                             CommandParameter="{Binding}">
-                      <ctrl:SvgIcon IconName="x" Width="10" Height="10" Foreground="{StaticResource TextMutedBrush}" />
+                      <ctrl:SvgIcon IconName="x" Width="10" Height="10" Foreground="{StaticResource AccentRedBrush}" />
                     </Button>
                   </StackPanel>
                 </Border>

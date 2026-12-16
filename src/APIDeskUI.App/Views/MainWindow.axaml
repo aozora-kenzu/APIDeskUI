@@ -144,7 +144,7 @@
                   <ctrl:SvgIcon IconName="export" Width="12" Height="12" Foreground="{StaticResource TextSecondaryBrush}" />
                 </Button>
                 <Button Classes="btn" Width="26" Height="24" Padding="0" ToolTip.Tip="Clear logs" Command="{Binding ClearLogsCommand}">
-                  <ctrl:SvgIcon IconName="trash" Width="12" Height="12" Foreground="{StaticResource TextSecondaryBrush}" />
+                  <ctrl:SvgIcon IconName="trash" Width="12" Height="12" Foreground="{StaticResource AccentRedBrush}" />
                 </Button>
                 <Button Classes="btn" Width="26" Height="24" Padding="0" ToolTip.Tip="Close Live Logs drawer" Command="{Binding ToggleLogDrawerCommand}">
                   <ctrl:SvgIcon IconName="x" Width="12" Height="12" Foreground="{StaticResource TextSecondaryBrush}" />

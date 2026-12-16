@@ -54,7 +54,7 @@ public sealed class App : Application
             var sessionStore = new SessionStoreService(storage);
             var usageCostService = new UsageCostService(storage);
 
-            var mcpConfigService = new McpConfigService(storage);
+            var mcpConfigService = new McpConfigService(storage, secretStore);
             var stdioMcpClient = new StdioMcpClient(logService);
             var httpSseMcpClient = new HttpSseMcpClient(sharedHttpClient);
             var mcpRuntimeManager = new McpRuntimeManager(mcpConfigService, stdioMcpClient, httpSseMcpClient, logService);

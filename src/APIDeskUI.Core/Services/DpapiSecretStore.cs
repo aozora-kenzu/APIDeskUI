@@ -23,6 +23,7 @@ public sealed class DpapiSecretStore : ISecretStore
     public static string GetProviderApiKeySlot(string profileId) => $"provider:{profileId}:api_key";
     public static string GetProviderHeaderSlot(string profileId, string headerId) => $"provider:{profileId}:header:{headerId}";
     public static string GetMcpHeaderSlot(string serverName, string headerName) => $"mcp:{serverName}:header:{headerName}";
+    public static string GetMcpEnvSlot(string serverName, string envName) => $"mcp:{serverName}:env:{envName}";
 
     public string? GetSecret(string key)
     {

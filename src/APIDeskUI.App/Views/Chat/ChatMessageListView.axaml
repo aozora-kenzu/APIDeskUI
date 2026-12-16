@@ -109,7 +109,10 @@
                                 Margin="0,0,6,4">
                           <StackPanel Orientation="Horizontal" Spacing="5">
                             <ctrl:SvgIcon IconName="attachment" Width="11" Height="11" Foreground="{StaticResource AccentBlueBrush}" />
-                            <TextBlock Text="{Binding}" FontSize="10.5" Foreground="{StaticResource TextSecondaryBrush}" />
+                            <TextBlock Text="{Binding Converter={x:Static conv:StatusConverters.AttachmentDisplayName}}"
+                                       ToolTip.Tip="{Binding}"
+                                       FontSize="10.5"
+                                       Foreground="{StaticResource TextSecondaryBrush}" />
                           </StackPanel>
                         </Border>
                       </DataTemplate>

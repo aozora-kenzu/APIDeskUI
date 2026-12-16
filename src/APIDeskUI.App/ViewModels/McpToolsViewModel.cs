@@ -154,7 +154,7 @@ public sealed partial class McpToolsViewModel : ObservableObject
 
         _configService.UpsertServer(server);
         ReloadServers(server.Name);
-        _notifyToast("MCP Server Saved", $"Saved '{server.Name}' to data/mcp-servers.json.", ToastKind.Success);
+        _notifyToast("MCP Server Saved", $"Saved '{server.Name}' (Env/Headers encrypted via Windows DPAPI).", ToastKind.Success);
     }
 
     [RelayCommand]

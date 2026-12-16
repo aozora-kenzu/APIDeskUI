@@ -131,7 +131,7 @@
                                 ToolTip.Tip="Remove project from sidebar"
                                 Command="{Binding $parent[UserControl].DataContext.RemoveProjectWorkspaceCommand}"
                                 CommandParameter="{Binding}">
-                          <ctrl:SvgIcon IconName="x" Width="10" Height="10" Foreground="{StaticResource TextMutedBrush}" />
+                          <ctrl:SvgIcon IconName="x" Width="10" Height="10" Foreground="{StaticResource AccentRedBrush}" />
                         </Button>
                       </Grid>
                     </Border>
@@ -174,7 +174,7 @@
                                       ToolTip.Tip="Delete session"
                                       Command="{Binding $parent[UserControl].DataContext.DeleteSessionCommand}"
                                       CommandParameter="{Binding}">
-                                <ctrl:SvgIcon IconName="trash" Width="10" Height="10" Foreground="{StaticResource TextMutedBrush}" />
+                                <ctrl:SvgIcon IconName="trash" Width="10" Height="10" Foreground="{StaticResource AccentRedBrush}" />
                               </Button>
                             </Grid>
                           </Border>
@@ -234,7 +234,7 @@
                               ToolTip.Tip="Delete session"
                               Command="{Binding $parent[UserControl].DataContext.DeleteSessionCommand}"
                               CommandParameter="{Binding}">
-                        <ctrl:SvgIcon IconName="trash" Width="10" Height="10" Foreground="{StaticResource TextMutedBrush}" />
+                        <ctrl:SvgIcon IconName="trash" Width="10" Height="10" Foreground="{StaticResource AccentRedBrush}" />
                       </Button>
                     </Grid>
                   </Border>

@@ -6,6 +6,7 @@ using APIDeskUI.App.ViewModels;
 using APIDeskUI.Core.Models;
 using APIDeskUI.Core.Models.Agent;
 using APIDeskUI.Core.Models.Providers;
+using APIDeskUI.Core.Services;
 
 namespace APIDeskUI.App.Converters;
 
@@ -111,6 +112,9 @@ public static class StatusConverters
 
     public static readonly IValueConverter BoolToChevron =
         new FuncValueConverter<bool, string>(expanded => expanded ? "▾" : "▸");
+
+    public static readonly IValueConverter AttachmentDisplayName =
+        new FuncValueConverter<string?, string>(path => PortableStorageService.GetDisplayNameForAttachment(path ?? string.Empty));
 
     private static readonly ConcurrentDictionary<string, SolidColorBrush> BrushCache =
         new(StringComparer.OrdinalIgnoreCase);

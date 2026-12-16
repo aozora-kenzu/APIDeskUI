@@ -583,15 +583,28 @@ public sealed partial class ChatViewModel : ObservableObject
                 continue;
             }
 
-            if (AttachedFiles.Any(f => string.Equals(f.FullPath, raw, StringComparison.OrdinalIgnoreCase)))
+            string storedPath;
+            try
+            {
+                // Salin file lampiran ke data/attachments/ agar sesi 100% portable tanpa path eksternal
+                storedPath = _storage.CopyToPortableAttachments(raw);
+            }
+            catch (Exception ex)
+            {
+                _logService.Warning("Attachment", $"Failed to copy attachment '{Path.GetFileName(raw)}' to data/attachments: {ex.Message}");
+                _notifyToast("Attachment Error", $"Could not copy '{Path.GetFileName(raw)}' into portable storage.", ToastKind.Error);
+                continue;
+            }
+
+            if (AttachedFiles.Any(f => string.Equals(f.FullPath, storedPath, StringComparison.OrdinalIgnoreCase)))
             {
                 continue;
             }
 
-            var ext = Path.GetExtension(raw);
+            var ext = Path.GetExtension(storedPath);
             AttachedFiles.Add(new AttachedFileItemViewModel
             {
-                FullPath = raw,
+                FullPath = storedPath,
                 IsImage = ImageExtensions.Contains(ext)
             });
         }
@@ -1123,20 +1136,22 @@ public sealed partial class ChatViewModel : ObservableObject
     private List<LlmAttachment> BuildLlmAttachments(IEnumerable<string> paths)
     {
         var result = new List<LlmAttachment>();
-        foreach (var path in paths)
+        foreach (var storedPath in paths)
         {
-            if (!File.Exists(path))
+            var resolvedPath = _storage.ResolvePortableAttachmentPath(storedPath);
+            if (string.IsNullOrWhiteSpace(resolvedPath) || !File.Exists(resolvedPath))
             {
                 continue;
             }
 
-            var ext = Path.GetExtension(path).ToLowerInvariant();
+            var displayName = PortableStorageService.GetDisplayNameForAttachment(storedPath);
+            var ext = Path.GetExtension(resolvedPath).ToLowerInvariant();
             var isImage = ImageExtensions.Contains(ext);
             try
             {
                 if (isImage)
                 {
-                    var bytes = File.ReadAllBytes(path);
+                    var bytes = File.ReadAllBytes(resolvedPath);
                     if (bytes.Length <= 10 * 1024 * 1024)
                     {
                         var mime = ext switch
@@ -1150,8 +1165,8 @@ public sealed partial class ChatViewModel : ObservableObject
 
                         result.Add(new LlmAttachment
                         {
-                            FilePath = path,
-                            FileName = Path.GetFileName(path),
+                            FilePath = resolvedPath,
+                            FileName = displayName,
                             MimeType = mime,
                             IsImage = true,
                             Base64Data = Convert.ToBase64String(bytes)
@@ -1160,7 +1175,7 @@ public sealed partial class ChatViewModel : ObservableObject
                 }
                 else
                 {
-                    var text = File.ReadAllText(path, Encoding.UTF8);
+                    var text = File.ReadAllText(resolvedPath, Encoding.UTF8);
                     if (text.Length > 16_000)
                     {
                         text = text[..16_000] + "\n... (truncated)";
@@ -1168,8 +1183,8 @@ public sealed partial class ChatViewModel : ObservableObject
 
                     result.Add(new LlmAttachment
                     {
-                        FilePath = path,
-                        FileName = Path.GetFileName(path),
+                        FilePath = resolvedPath,
+                        FileName = displayName,
                         MimeType = "text/plain",
                         IsImage = false,
                         TextExcerpt = text
@@ -1178,7 +1193,7 @@ public sealed partial class ChatViewModel : ObservableObject
             }
             catch (Exception ex)
             {
-                _logService.Warning("Attachment", $"Failed to read attachment '{Path.GetFileName(path)}': {ex.Message}");
+                _logService.Warning("Attachment", $"Failed to read attachment '{displayName}': {ex.Message}");
             }
         }
 

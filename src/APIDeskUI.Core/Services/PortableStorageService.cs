@@ -1,3 +1,4 @@
+using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
@@ -135,6 +136,114 @@ public sealed class PortableStorageService
             var json = JsonSerializer.Serialize(state, JsonOptions);
             WriteTextAtomic(WindowStateFilePath, json);
         }
+    }
+
+    // Menyalin file lampiran ke data/attachments/ dengan deduplikasi hash SHA-256 dan mengembalikan path relatif portable
+    public string CopyToPortableAttachments(string sourceFilePath)
+    {
+        if (string.IsNullOrWhiteSpace(sourceFilePath) || !File.Exists(sourceFilePath))
+        {
+            throw new FileNotFoundException("Attachment source file not found.", sourceFilePath);
+        }
+
+        lock (_syncRoot)
+        {
+            EnsureDirectories();
+            var fullSource = Path.GetFullPath(sourceFilePath);
+            var fullAttachmentsRoot = Path.GetFullPath(AttachmentsDirectory)
+                .TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar) + Path.DirectorySeparatorChar;
+
+            if (fullSource.StartsWith(fullAttachmentsRoot, StringComparison.OrdinalIgnoreCase))
+            {
+                return BuildPortableRelativeAttachmentPath(Path.GetFileName(fullSource));
+            }
+
+            string hashPrefix;
+            using (var stream = File.OpenRead(fullSource))
+            {
+                hashPrefix = Convert.ToHexStringLower(SHA256.HashData(stream))[..12];
+            }
+
+            var safeFileName = SanitizeAttachmentFileName(Path.GetFileName(fullSource));
+            var storedFileName = $"{hashPrefix}-{safeFileName}";
+            var destPath = Path.Combine(AttachmentsDirectory, storedFileName);
+
+            if (!File.Exists(destPath))
+            {
+                File.Copy(fullSource, destPath, overwrite: false);
+            }
+
+            return BuildPortableRelativeAttachmentPath(storedFileName);
+        }
+    }
+
+    // Mengubah path lampiran portable ("data/attachments/...") menjadi path absolut di folder aktif saat ini
+    public string ResolvePortableAttachmentPath(string storedPath)
+    {
+        if (string.IsNullOrWhiteSpace(storedPath))
+        {
+            return string.Empty;
+        }
+
+        var trimmed = storedPath.Trim();
+        if (Path.IsPathRooted(trimmed))
+        {
+            return Path.GetFullPath(trimmed);
+        }
+
+        var normalizedRel = trimmed.Replace('/', Path.DirectorySeparatorChar);
+        var combined = Path.GetFullPath(Path.Combine(BaseDirectory, normalizedRel));
+        var fullAttachmentsRoot = Path.GetFullPath(AttachmentsDirectory)
+            .TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar) + Path.DirectorySeparatorChar;
+
+        if (!combined.StartsWith(fullAttachmentsRoot, StringComparison.OrdinalIgnoreCase))
+        {
+            // Tolak path relatif yang mencoba keluar dari data/attachments/
+            return string.Empty;
+        }
+
+        return combined;
+    }
+
+    public static string GetDisplayNameForAttachment(string storedPath)
+    {
+        var fileName = Path.GetFileName(storedPath ?? string.Empty);
+        if (fileName.Length > 13 && fileName[12] == '-')
+        {
+            var isHexPrefix = true;
+            for (var i = 0; i < 12; i++)
+            {
+                if (!Uri.IsHexDigit(fileName[i]))
+                {
+                    isHexPrefix = false;
+                    break;
+                }
+            }
+
+            if (isHexPrefix)
+            {
+                return fileName[13..];
+            }
+        }
+
+        return fileName;
+    }
+
+    private static string BuildPortableRelativeAttachmentPath(string storedFileName) =>
+        $"data/attachments/{storedFileName}";
+
+    private static string SanitizeAttachmentFileName(string rawName)
+    {
+        var invalid = Path.GetInvalidFileNameChars();
+        var cleaned = new string((rawName ?? string.Empty).Trim().Select(c => invalid.Contains(c) ? '_' : c).ToArray())
+            .Trim('.', ' ');
+
+        if (string.IsNullOrWhiteSpace(cleaned))
+        {
+            return "attachment.bin";
+        }
+
+        return cleaned.Length > 80 ? cleaned[^80..] : cleaned;
     }
 
     public static void WriteTextAtomic(string targetPath, string content)

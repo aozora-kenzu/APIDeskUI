@@ -7,9 +7,13 @@ namespace APIDeskUI.Core.Services;
 public static partial class SecretMasker
 {
     private const string RedactedPlaceholder = "[REDACTED]";
+    private const int MinShortSecretLength = 3;
+    private const int FullReplaceMinLength = 6;
     private static readonly ConcurrentDictionary<string, byte> RuntimeSecrets = new(StringComparer.Ordinal);
+    private static readonly ConcurrentDictionary<string, Regex> ShortSecretRegexes = new(StringComparer.Ordinal);
 
     // Daftarkan nilai secret runtime agar selalu ter-redaksi meski formatnya kustom
+    // Nilai panjang (>= 6) di-replace penuh; nilai pendek (3..5) memakai batas token agar tidak merusak kata biasa
     public static void RegisterSecret(string? secretValue)
     {
         if (string.IsNullOrWhiteSpace(secretValue))
@@ -18,12 +22,21 @@ public static partial class SecretMasker
         }
 
         var trimmed = secretValue.Trim();
-        if (trimmed.Length < 6)
+        if (trimmed.Length < MinShortSecretLength)
         {
             return;
         }
 
-        RuntimeSecrets.TryAdd(trimmed, 0);
+        if (trimmed.Length >= FullReplaceMinLength)
+        {
+            RuntimeSecrets.TryAdd(trimmed, 0);
+        }
+        else
+        {
+            ShortSecretRegexes.TryAdd(
+                trimmed,
+                new Regex($@"(?<![A-Za-z0-9_]){Regex.Escape(trimmed)}(?![A-Za-z0-9_])", RegexOptions.Compiled));
+        }
     }
 
     public static void UnregisterSecret(string? secretValue)
@@ -33,12 +46,15 @@ public static partial class SecretMasker
             return;
         }
 
-        RuntimeSecrets.TryRemove(secretValue.Trim(), out _);
+        var trimmed = secretValue.Trim();
+        RuntimeSecrets.TryRemove(trimmed, out _);
+        ShortSecretRegexes.TryRemove(trimmed, out _);
     }
 
     public static void ClearRuntimeSecrets()
     {
         RuntimeSecrets.Clear();
+        ShortSecretRegexes.Clear();
     }
 
     public static string Mask(string? input)
@@ -50,7 +66,7 @@ public static partial class SecretMasker
 
         var output = input;
 
-        // Redaksi nilai secret runtime yang sudah terdaftar (terpanjang dulu agar tidak parsial)
+        // Redaksi nilai secret runtime panjang (terpanjang dulu agar tidak parsial)
         if (!RuntimeSecrets.IsEmpty)
         {
             foreach (var secret in RuntimeSecrets.Keys.OrderByDescending(static k => k.Length))
@@ -58,6 +74,18 @@ public static partial class SecretMasker
                 if (output.Contains(secret, StringComparison.Ordinal))
                 {
                     output = output.Replace(secret, RedactedPlaceholder, StringComparison.Ordinal);
+                }
+            }
+        }
+
+        // Redaksi nilai secret runtime pendek (3..5 karakter) secara boundary-safe
+        if (!ShortSecretRegexes.IsEmpty)
+        {
+            foreach (var kv in ShortSecretRegexes.OrderByDescending(static pair => pair.Key.Length))
+            {
+                if (output.Contains(kv.Key, StringComparison.Ordinal))
+                {
+                    output = kv.Value.Replace(output, RedactedPlaceholder);
                 }
             }
         }

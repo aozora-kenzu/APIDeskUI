@@ -74,7 +74,7 @@
             </StackPanel>
 
             <StackPanel Spacing="4">
-              <TextBlock Text="Environment Variables (stdio) or HTTP Headers (HTTP/SSE) — one KEY=VALUE per line" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" />
+              <TextBlock Text="Environment Variables (stdio) or HTTP Headers (HTTP/SSE) — one KEY=VALUE per line (encrypted via Windows DPAPI)" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" TextWrapping="Wrap" />
               <TextBox Text="{Binding EditHeadersOrEnvText, Mode=TwoWay}"
                        AcceptsReturn="True"
                        MinHeight="72"

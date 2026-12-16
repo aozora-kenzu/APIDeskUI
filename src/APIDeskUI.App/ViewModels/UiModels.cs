@@ -36,7 +36,7 @@ public sealed class ToastNotificationItem
 public sealed class AttachedFileItemViewModel
 {
     public string FullPath { get; init; } = string.Empty;
-    public string FileName => Path.GetFileName(FullPath);
+    public string FileName => PortableStorageService.GetDisplayNameForAttachment(FullPath);
     public bool IsImage { get; init; }
     public string IconName => IsImage ? "sparkles" : "file";
 }

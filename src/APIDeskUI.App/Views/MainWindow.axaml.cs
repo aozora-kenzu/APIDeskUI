@@ -3,7 +3,9 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Input.Platform;
 using Avalonia.Interactivity;
+using Avalonia.Platform;
 using Avalonia.Platform.Storage;
+using Avalonia.Threading;
 using Avalonia.VisualTree;
 using APIDeskUI.App.Services;
 using APIDeskUI.App.ViewModels;
@@ -131,14 +133,41 @@ public partial class MainWindow : Window
         _vm.NotifyDesktop = (title, message, kind, forceTest) =>
             _desktopNotifications.Notify(this, _vm.CurrentSettings, title, message, kind, forceTest);
         _vm.RequestWindowClose = Close;
+
+        // Dengar sinyal aktivasi dari instance kedua agar jendela utama dipulihkan dan muncul toast in-app
+        Program.SingleInstance?.StartActivationListener(() =>
+        {
+            Dispatcher.UIThread.Post(() =>
+            {
+                if (WindowState == WindowState.Minimized)
+                {
+                    WindowState = _vm.IsMaximized ? WindowState.Maximized : WindowState.Normal;
+                }
+
+                Topmost = true;
+                Topmost = false;
+                Activate();
+                _vm.ShowToast("Already Running", "APIDeskUI is already open in this portable directory.", ToastKind.Info);
+            });
+        });
     }
 
     private void ApplySavedWindowState()
     {
         var saved = _storage.LoadWindowState();
+        var targetScreen = ResolveTargetScreen(saved.X, saved.Y);
 
-        var width = Math.Clamp(saved.Width, MinWidth, 3840);
-        var height = Math.Clamp(saved.Height, MinHeight, 2160);
+        var maxLogicalWidth = 3840.0;
+        var maxLogicalHeight = 2160.0;
+        if (targetScreen is not null)
+        {
+            var scaling = targetScreen.Scaling > 0 ? targetScreen.Scaling : 1.0;
+            maxLogicalWidth = Math.Min(maxLogicalWidth, Math.Max(MinWidth, targetScreen.WorkingArea.Width / scaling));
+            maxLogicalHeight = Math.Min(maxLogicalHeight, Math.Max(MinHeight, targetScreen.WorkingArea.Height / scaling));
+        }
+
+        var width = Math.Clamp(saved.Width, MinWidth, maxLogicalWidth);
+        var height = Math.Clamp(saved.Height, MinHeight, maxLogicalHeight);
         Width = width;
         Height = height;
         _lastNormalSize = new Size(width, height);
@@ -159,6 +188,34 @@ public partial class MainWindow : Window
             _restoreMaximizedOnOpen = true;
             WindowState = WindowState.Maximized;
             _vm.IsMaximized = true;
+        }
+    }
+
+    private Screen? ResolveTargetScreen(int? savedX, int? savedY)
+    {
+        try
+        {
+            var screens = Screens?.All;
+            if (screens is null || screens.Count == 0)
+            {
+                return null;
+            }
+
+            if (savedX.HasValue && savedY.HasValue)
+            {
+                var anchor = new PixelPoint(savedX.Value + 80, savedY.Value + 40);
+                var matched = screens.FirstOrDefault(s => s.WorkingArea.Contains(anchor));
+                if (matched is not null)
+                {
+                    return matched;
+                }
+            }
+
+            return Screens?.Primary ?? screens[0];
+        }
+        catch
+        {
+            return null;
         }
     }
 
@@ -263,6 +320,7 @@ public partial class MainWindow : Window
 
         SaveCurrentWindowState();
         _desktopNotifications.Dispose();
+        Program.ReleaseSingleInstanceLock();
         e.Cancel = true;
         _isShuttingDown = true;
 

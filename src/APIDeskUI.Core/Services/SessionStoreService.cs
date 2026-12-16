@@ -42,7 +42,7 @@ public sealed class SessionStoreService
                     summaries.Add(new ChatSessionSummary
                     {
                         Id = record.Id,
-                        Title = record.Title,
+                        Title = SecretMasker.Mask(record.Title),
                         WorkspacePath = record.WorkspacePath,
                         Model = record.Model,
                         Mode = record.Mode,
@@ -78,7 +78,8 @@ public sealed class SessionStoreService
             try
             {
                 var json = File.ReadAllText(path, Encoding.UTF8);
-                return JsonSerializer.Deserialize<ChatSessionRecord>(json, PortableStorageService.JsonOptions);
+                var record = JsonSerializer.Deserialize<ChatSessionRecord>(json, PortableStorageService.JsonOptions);
+                return record is null ? null : SanitizeSessionRecord(record);
             }
             catch
             {
@@ -96,43 +97,44 @@ public sealed class SessionStoreService
             _storage.EnsureDirectories();
             session.UpdatedAt = DateTimeOffset.UtcNow;
 
-            var sanitizedSession = new ChatSessionRecord
-            {
-                Id = session.Id,
-                Title = SecretMasker.Mask(session.Title),
-                WorkspacePath = session.WorkspacePath,
-                ProviderProfileId = session.ProviderProfileId,
-                Model = session.Model,
-                Mode = session.Mode,
-                ParametersOverride = session.ParametersOverride?.Clone(),
-                TotalUsage = session.TotalUsage?.Clone() ?? new Models.Usage.TokenUsageRecord(),
-                CreatedAt = session.CreatedAt,
-                UpdatedAt = session.UpdatedAt,
-                Messages = session.Messages.Select(static m => new ChatMessageItem
-                {
-                    Id = m.Id,
-                    Role = m.Role,
-                    Content = SecretMasker.Mask(m.Content),
-                    Thinking = SecretMasker.Mask(m.Thinking),
-                    Timestamp = m.Timestamp,
-                    AttachedFiles = [.. m.AttachedFiles],
-                    ToolEvents = m.ToolEvents.Select(SanitizeToolEvent).ToList(),
-                    TimelineBlocks = m.TimelineBlocks.Select(static b => new ChatTimelineBlock
-                    {
-                        Kind = b.Kind,
-                        Text = SecretMasker.Mask(b.Text),
-                        ToolEvent = b.ToolEvent is null ? null : SanitizeToolEvent(b.ToolEvent)
-                    }).ToList(),
-                    Usage = m.Usage?.Clone(),
-                    WorkedDurationSeconds = m.WorkedDurationSeconds,
-                    IsError = m.IsError
-                }).ToList()
-            };
-
+            var sanitizedSession = SanitizeSessionRecord(session);
             var json = JsonSerializer.Serialize(sanitizedSession, PortableStorageService.JsonOptions);
             PortableStorageService.WriteTextAtomic(GetSessionFilePath(session.Id), json);
         }
     }
+
+    private static ChatSessionRecord SanitizeSessionRecord(ChatSessionRecord session) => new()
+    {
+        Id = session.Id,
+        Title = SecretMasker.Mask(session.Title),
+        WorkspacePath = session.WorkspacePath,
+        ProviderProfileId = session.ProviderProfileId,
+        Model = session.Model,
+        Mode = session.Mode,
+        ParametersOverride = session.ParametersOverride?.Clone(),
+        TotalUsage = session.TotalUsage?.Clone() ?? new Models.Usage.TokenUsageRecord(),
+        CreatedAt = session.CreatedAt,
+        UpdatedAt = session.UpdatedAt,
+        Messages = (session.Messages ?? []).Select(static m => new ChatMessageItem
+        {
+            Id = m.Id,
+            Role = m.Role,
+            Content = SecretMasker.Mask(m.Content),
+            Thinking = SecretMasker.Mask(m.Thinking),
+            Timestamp = m.Timestamp,
+            AttachedFiles = [.. (m.AttachedFiles ?? [])],
+            ToolEvents = (m.ToolEvents ?? []).Select(SanitizeToolEvent).ToList(),
+            TimelineBlocks = (m.TimelineBlocks ?? []).Select(static b => new ChatTimelineBlock
+            {
+                Kind = b.Kind,
+                Text = SecretMasker.Mask(b.Text),
+                ToolEvent = b.ToolEvent is null ? null : SanitizeToolEvent(b.ToolEvent)
+            }).ToList(),
+            Usage = m.Usage?.Clone(),
+            WorkedDurationSeconds = m.WorkedDurationSeconds,
+            IsError = m.IsError
+        }).ToList()
+    };
 
     private static ChatToolEvent SanitizeToolEvent(ChatToolEvent t) => new()
     {
@@ -166,7 +168,7 @@ public sealed class SessionStoreService
         ArgumentNullException.ThrowIfNull(session);
 
         var sb = new StringBuilder();
-        sb.AppendLine($"# {session.Title}");
+        sb.AppendLine($"# {SecretMasker.Mask(session.Title)}");
         sb.AppendLine();
         if (!string.IsNullOrWhiteSpace(session.WorkspacePath))
         {
@@ -200,7 +202,7 @@ public sealed class SessionStoreService
 
             if (msg.AttachedFiles.Count > 0)
             {
-                sb.AppendLine("**Attached files:** " + string.Join(", ", msg.AttachedFiles.Select(f => $"`{Path.GetFileName(f)}`")));
+                sb.AppendLine("**Attached files:** " + string.Join(", ", msg.AttachedFiles.Select(f => $"`{PortableStorageService.GetDisplayNameForAttachment(f)}`")));
                 sb.AppendLine();
             }
 
@@ -218,7 +220,7 @@ public sealed class SessionStoreService
             {
                 foreach (var tool in msg.ToolEvents)
                 {
-                    sb.AppendLine($"> **Tool:** `{tool.Title}` ({tool.Status})");
+                    sb.AppendLine($"> **Tool:** `{SecretMasker.Mask(tool.Title)}` ({tool.Status})");
                 }
                 sb.AppendLine();
             }
@@ -233,7 +235,7 @@ public sealed class SessionStoreService
     public string ExportToMarkdownFile(ChatSessionRecord session, string? outputPath = null)
     {
         _storage.EnsureDirectories();
-        var safeTitle = SanitizeFileName(session.Title);
+        var safeTitle = SanitizeFileName(SecretMasker.Mask(session.Title));
         var targetPath = string.IsNullOrWhiteSpace(outputPath)
             ? Path.Combine(_storage.ExportsDirectory, $"{safeTitle}-{DateTime.Now:yyyyMMdd-HHmmss}.md")
             : outputPath;
