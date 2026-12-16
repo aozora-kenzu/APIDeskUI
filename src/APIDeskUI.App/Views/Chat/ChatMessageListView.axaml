@@ -1,0 +1,342 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ctrl="using:APIDeskUI.App.Controls"
+             xmlns:conv="using:APIDeskUI.App.Converters"
+             x:Class="APIDeskUI.App.Views.Chat.ChatMessageListView">
+
+  <Grid>
+    <!-- Empty State -->
+    <StackPanel IsVisible="{Binding IsEmptyState}"
+                VerticalAlignment="Center"
+                HorizontalAlignment="Center"
+                MaxWidth="560"
+                Spacing="14"
+                Margin="24">
+      <Image Source="avares://APIDeskUI/Assets/appicon.png" Width="64" Height="64" HorizontalAlignment="Center" />
+      <TextBlock Text="APIDeskUI"
+                 FontSize="20"
+                 FontWeight="Bold"
+                 HorizontalAlignment="Center"
+                 Foreground="{StaticResource TextPrimaryBrush}" />
+      <TextBlock Text="Multi-Protocol Custom API Coding Agent &amp; Chat Workspace. Switch freely between OpenAI-Compatible, Anthropic, and Gemini profiles, toggle Agent / Chat-Only mode, and connect MCP servers."
+                 TextWrapping="Wrap"
+                 TextAlignment="Center"
+                 FontSize="12"
+                 LineHeight="19"
+                 Foreground="{StaticResource TextSecondaryBrush}" />
+      <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center">
+        <Button Classes="btn btn-primary" Command="{Binding OpenProvidersSettingsCommand}">
+          <StackPanel Orientation="Horizontal" Spacing="6">
+            <ctrl:SvgIcon IconName="plug" Width="13" Height="13" Foreground="{StaticResource TextPrimaryBrush}" />
+            <TextBlock Text="Configure Custom API" FontSize="11.5" VerticalAlignment="Center" />
+          </StackPanel>
+        </Button>
+        <Button Classes="btn" Command="{Binding AddProjectWorkspaceCommand}">
+          <StackPanel Orientation="Horizontal" Spacing="6">
+            <ctrl:SvgIcon IconName="folder-code" Width="13" Height="13" Foreground="{StaticResource AccentBlueBrush}" />
+            <TextBlock Text="Open Project Folder" FontSize="11.5" VerticalAlignment="Center" />
+          </StackPanel>
+        </Button>
+      </StackPanel>
+    </StackPanel>
+
+    <!-- Message Timeline ScrollViewer -->
+    <ScrollViewer x:Name="MessagesScroller"
+                  IsVisible="{Binding HasMessages}"
+                  Padding="22,16,22,18">
+      <StackPanel MaxWidth="920" Spacing="14">
+
+        <ItemsControl ItemsSource="{Binding Messages}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate>
+              <Border Background="{Binding Role, Converter={x:Static conv:StatusConverters.ChatRoleCardBrush}}"
+                      BorderBrush="{StaticResource BorderSubtleBrush}"
+                      BorderThickness="1"
+                      CornerRadius="7"
+                      Padding="14,12"
+                      Margin="0,0,0,12">
+                <StackPanel Spacing="10">
+
+                  <!-- Message Header -->
+                  <Grid ColumnDefinitions="Auto,Auto,*,Auto" ColumnSpacing="8">
+                    <Border Grid.Column="0"
+                            Background="{Binding Role, Converter={x:Static conv:StatusConverters.ChatRoleBadgeBrush}}"
+                            CornerRadius="3"
+                            Padding="6,2"
+                            VerticalAlignment="Center">
+                      <TextBlock Text="{Binding Role, Converter={x:Static conv:StatusConverters.ChatRoleLabel}}"
+                                 FontSize="10"
+                                 FontWeight="Bold"
+                                 Foreground="{StaticResource BgDarkerBrush}" />
+                    </Border>
+                    <TextBlock Grid.Column="1"
+                               Text="{Binding FormattedTime}"
+                               FontSize="10.5"
+                               Foreground="{StaticResource TextMutedBrush}"
+                               VerticalAlignment="Center" />
+                    <Border Grid.Column="2"
+                            Classes="spin-ring"
+                            HorizontalAlignment="Left"
+                            IsVisible="{Binding IsStreaming}" />
+                    <Button Grid.Column="3"
+                            Background="Transparent"
+                            BorderThickness="0"
+                            Width="24"
+                            Height="24"
+                            Padding="0"
+                            Cursor="Hand"
+                            ToolTip.Tip="Copy message text"
+                            Command="{Binding $parent[UserControl].DataContext.CopyMessageTextCommand}"
+                            CommandParameter="{Binding}">
+                      <ctrl:SvgIcon IconName="copy" Width="12" Height="12" Foreground="{StaticResource TextMutedBrush}" />
+                    </Button>
+                  </Grid>
+
+                  <!-- Attached Files Badges -->
+                  <ItemsControl ItemsSource="{Binding AttachedFiles}" IsVisible="{Binding HasAttachments}">
+                    <ItemsControl.ItemsPanel>
+                      <ItemsPanelTemplate>
+                        <WrapPanel />
+                      </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate>
+                        <Border Background="{StaticResource BgDarkerBrush}"
+                                BorderBrush="{StaticResource BorderMainBrush}"
+                                BorderThickness="1"
+                                CornerRadius="4"
+                                Padding="7,3"
+                                Margin="0,0,6,4">
+                          <StackPanel Orientation="Horizontal" Spacing="5">
+                            <ctrl:SvgIcon IconName="attachment" Width="11" Height="11" Foreground="{StaticResource AccentBlueBrush}" />
+                            <TextBlock Text="{Binding}" FontSize="10.5" Foreground="{StaticResource TextSecondaryBrush}" />
+                          </StackPanel>
+                        </Border>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+
+                  <!-- Chronological Timeline Segments (Thought / ToolGroup Activity Tree / Markdown Text) -->
+                  <ItemsControl ItemsSource="{Binding DisplaySegments}">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate>
+                        <StackPanel Margin="0,2">
+
+                          <!-- 1. Collapsible Reasoning / Thought Segment -->
+                          <Border IsVisible="{Binding IsThought}"
+                                  Background="{StaticResource BgDarkerBrush}"
+                                  BorderBrush="{StaticResource BorderSubtleBrush}"
+                                  BorderThickness="2,1,1,1"
+                                  CornerRadius="5"
+                                  Padding="10,7"
+                                  Margin="0,2,0,4">
+                            <StackPanel Spacing="6">
+                              <Button Background="Transparent"
+                                      BorderThickness="0"
+                                      Padding="0"
+                                      MinHeight="0"
+                                      HorizontalAlignment="Left"
+                                      Cursor="Hand"
+                                      Command="{Binding ToggleExpandedCommand}">
+                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                  <TextBlock Text="{Binding IsExpanded, Converter={x:Static conv:StatusConverters.BoolToChevron}}"
+                                             FontSize="11" Foreground="{StaticResource AccentPurpleBrush}" />
+                                  <ctrl:SvgIcon IconName="sparkles" Width="12" Height="12" Foreground="{StaticResource AccentPurpleBrush}" />
+                                  <TextBlock Text="Reasoning" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource AccentPurpleBrush}" />
+                                </StackPanel>
+                              </Button>
+                              <SelectableTextBlock IsVisible="{Binding IsExpanded}"
+                                                   Text="{Binding Text}"
+                                                   TextWrapping="Wrap"
+                                                   FontSize="11.5"
+                                                   LineHeight="18"
+                                                   Foreground="{StaticResource TextSecondaryBrush}" />
+                            </StackPanel>
+                          </Border>
+
+                          <!-- 2. Collapsible Activity Tree Tool Group -->
+                          <Border IsVisible="{Binding IsToolGroup}"
+                                  Background="{StaticResource BgDarkerBrush}"
+                                  BorderBrush="{StaticResource BorderMainBrush}"
+                                  BorderThickness="1"
+                                  CornerRadius="6"
+                                  Padding="10,7"
+                                  Margin="0,3,0,4">
+                            <StackPanel Spacing="6">
+                              <Button Background="Transparent"
+                                      BorderThickness="0"
+                                      Padding="0"
+                                      MinHeight="0"
+                                      HorizontalAlignment="Stretch"
+                                      HorizontalContentAlignment="Left"
+                                      Cursor="Hand"
+                                      Command="{Binding ToggleExpandedCommand}">
+                                <StackPanel Orientation="Horizontal" Spacing="7">
+                                  <Border Classes="spin-ring" IsVisible="{Binding AnyToolRunning}" />
+                                  <ctrl:SvgIcon IconName="wrench" Width="12" Height="12" Foreground="{StaticResource AccentBlueBrush}" IsVisible="{Binding !AnyToolRunning}" />
+                                  <TextBlock Text="{Binding GroupSummaryText}"
+                                             FontSize="11.5"
+                                             FontWeight="SemiBold"
+                                             Foreground="{StaticResource TextPrimaryBrush}" />
+                                  <TextBlock Text="{Binding IsExpanded, Converter={x:Static conv:StatusConverters.BoolToChevron}}"
+                                             FontSize="11"
+                                             Foreground="{StaticResource TextMutedBrush}" />
+                                  <TextBlock Text="{Binding StepCountLabel}"
+                                             FontSize="11"
+                                             Foreground="{StaticResource TextMutedBrush}" />
+                                </StackPanel>
+                              </Button>
+
+                              <ItemsControl ItemsSource="{Binding Tools}" IsVisible="{Binding IsExpanded}" Margin="6,2,0,0">
+                                <ItemsControl.ItemTemplate>
+                                  <DataTemplate>
+                                    <Border Background="{StaticResource BgPanelBrush}"
+                                            BorderBrush="{StaticResource BorderSubtleBrush}"
+                                            BorderThickness="1"
+                                            CornerRadius="5"
+                                            Padding="9,6"
+                                            Margin="0,0,0,5">
+                                      <StackPanel Spacing="6">
+                                        <Grid ColumnDefinitions="Auto,Auto,*,Auto,Auto" ColumnSpacing="7">
+                                          <Ellipse Grid.Column="0" Width="7" Height="7"
+                                                   Fill="{Binding Status, Converter={x:Static conv:StatusConverters.ToolStatusBrush}}"
+                                                   VerticalAlignment="Center" />
+                                          <TextBlock Grid.Column="1"
+                                                     Text="{Binding ActionVerb}"
+                                                     FontSize="11"
+                                                     FontWeight="SemiBold"
+                                                     Foreground="{StaticResource AccentBlueBrush}"
+                                                     VerticalAlignment="Center" />
+                                          <TextBlock Grid.Column="2"
+                                                     Text="{Binding ActionTarget}"
+                                                     FontSize="11"
+                                                     TextTrimming="CharacterEllipsis"
+                                                     Foreground="{StaticResource TextPrimaryBrush}"
+                                                     VerticalAlignment="Center" />
+                                          <TextBlock Grid.Column="3"
+                                                     Text="{Binding Status}"
+                                                     FontSize="10.5"
+                                                     Foreground="{Binding Status, Converter={x:Static conv:StatusConverters.ToolStatusBrush}}"
+                                                     VerticalAlignment="Center" />
+                                          <Button Grid.Column="4"
+                                                  Classes="btn"
+                                                  Height="20"
+                                                  Padding="6,0"
+                                                  FontSize="10"
+                                                  Content="Details"
+                                                  IsVisible="{Binding HasDetails}"
+                                                  Command="{Binding ToggleDetailsCommand}" />
+                                        </Grid>
+
+                                        <StackPanel IsVisible="{Binding IsDetailsExpanded}" Spacing="6" Margin="0,2,0,0">
+                                          <Border IsVisible="{Binding InputSummary, Converter={x:Static conv:StatusConverters.NonEmptyStringToBool}}"
+                                                  Background="{StaticResource BgDarkerBrush}"
+                                                  BorderBrush="{StaticResource BorderSubtleBrush}"
+                                                  BorderThickness="1"
+                                                  CornerRadius="4"
+                                                  Padding="8,6">
+                                            <StackPanel Spacing="3">
+                                              <TextBlock Text="INPUT" FontSize="9.5" FontWeight="Bold" Foreground="{StaticResource TextMutedBrush}" />
+                                              <ScrollViewer MaxHeight="140">
+                                                <SelectableTextBlock Text="{Binding InputSummary}" FontSize="11" TextWrapping="Wrap" Foreground="{StaticResource TextSecondaryBrush}" />
+                                              </ScrollViewer>
+                                            </StackPanel>
+                                          </Border>
+
+                                          <Border IsVisible="{Binding OutputSummary, Converter={x:Static conv:StatusConverters.NonEmptyStringToBool}}"
+                                                  Background="{StaticResource BgDarkerBrush}"
+                                                  BorderBrush="{StaticResource BorderSubtleBrush}"
+                                                  BorderThickness="1"
+                                                  CornerRadius="4"
+                                                  Padding="8,6">
+                                            <StackPanel Spacing="3">
+                                              <TextBlock Text="OUTPUT" FontSize="9.5" FontWeight="Bold" Foreground="{StaticResource TextMutedBrush}" />
+                                              <ScrollViewer MaxHeight="200">
+                                                <SelectableTextBlock Text="{Binding OutputSummary}" FontSize="11" TextWrapping="Wrap" Foreground="{StaticResource TextPrimaryBrush}" />
+                                              </ScrollViewer>
+                                            </StackPanel>
+                                          </Border>
+                                        </StackPanel>
+                                      </StackPanel>
+                                    </Border>
+                                  </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                              </ItemsControl>
+                            </StackPanel>
+                          </Border>
+
+                          <!-- 3. Markdown Prose & Code Blocks -->
+                          <ctrl:MarkdownBlockViewer IsVisible="{Binding IsText}"
+                                                    MarkdownText="{Binding Text}"
+                                                    IsStreaming="{Binding IsStreaming}" />
+                        </StackPanel>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+
+                  <!-- Worked Duration + Token & Cost Footer -->
+                  <TextBlock IsVisible="{Binding ShowWorkedFooter}"
+                             Text="{Binding WorkedFooterText}"
+                             FontSize="10.5"
+                             Foreground="{StaticResource TextMutedBrush}"
+                             Margin="0,2,0,0" />
+                </StackPanel>
+              </Border>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+
+        <!-- Interactive Tool Approval Card -->
+        <Border IsVisible="{Binding HasPendingApproval}"
+                Background="{StaticResource BgPanelBrush}"
+                BorderBrush="{StaticResource AccentOrangeBrush}"
+                BorderThickness="1.5"
+                CornerRadius="7"
+                Padding="14">
+          <StackPanel Spacing="10">
+            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+              <ctrl:SvgIcon Grid.Column="0" IconName="shield-alert" Width="16" Height="16" Foreground="{StaticResource AccentOrangeBrush}" />
+              <TextBlock Grid.Column="1"
+                         Text="{Binding PendingApproval.DisplayTitle, StringFormat='Approval Required: {0}'}"
+                         FontSize="12.5"
+                         FontWeight="SemiBold"
+                         Foreground="{StaticResource TextPrimaryBrush}"
+                         VerticalAlignment="Center" />
+              <Border Grid.Column="2"
+                      Background="{StaticResource BgDarkerBrush}"
+                      BorderBrush="{Binding PendingApproval.RiskCategory, Converter={x:Static conv:StatusConverters.RiskCategoryBrush}}"
+                      BorderThickness="1"
+                      CornerRadius="4"
+                      Padding="6,2">
+                <TextBlock Text="{Binding PendingApproval.RiskLabel}"
+                           FontSize="10"
+                           FontWeight="Bold"
+                           Foreground="{Binding PendingApproval.RiskCategory, Converter={x:Static conv:StatusConverters.RiskCategoryBrush}}" />
+              </Border>
+            </Grid>
+
+            <Border Background="{StaticResource BgDarkerBrush}"
+                    BorderBrush="{StaticResource BorderSubtleBrush}"
+                    BorderThickness="1"
+                    CornerRadius="4"
+                    Padding="9,7">
+              <ScrollViewer MaxHeight="140">
+                <SelectableTextBlock Text="{Binding PendingApproval.InputSummary}"
+                                     FontSize="11.5"
+                                     TextWrapping="Wrap"
+                                     Foreground="{StaticResource TextSecondaryBrush}" />
+              </ScrollViewer>
+            </Border>
+
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <Button Classes="btn btn-success" Content="Allow Once" Command="{Binding ApproveToolOnceCommand}" />
+              <Button Classes="btn btn-primary" Content="Allow for Session" Command="{Binding ApproveToolForSessionCommand}" />
+              <Button Classes="btn btn-danger" Content="Deny" Command="{Binding DenyToolExecutionCommand}" />
+            </StackPanel>
+          </StackPanel>
+        </Border>
+
+      </StackPanel>
+    </ScrollViewer>
+  </Grid>
+</UserControl>

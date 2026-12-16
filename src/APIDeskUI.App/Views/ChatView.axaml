@@ -1,0 +1,144 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ctrl="using:APIDeskUI.App.Controls"
+             xmlns:chat="using:APIDeskUI.App.Views.Chat"
+             x:Class="APIDeskUI.App.Views.ChatView">
+
+  <Grid ColumnDefinitions="Auto,*">
+    <!-- Collapsible Sidebar (Ctrl+B) -->
+    <chat:ChatSidebarView Grid.Column="0" IsVisible="{Binding IsSidebarOpen}" />
+
+    <!-- Main Chat Column -->
+    <Grid Grid.Column="1" RowDefinitions="Auto,Auto,*,Auto">
+
+      <!-- Clean Borderless Session + Workspace Header -->
+      <Border Grid.Row="0" Background="{StaticResource BgBaseBrush}" Padding="16,9">
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+
+          <!-- Left: Session Title (Double-click / button to rename) + Active Project Badge -->
+          <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+            <Button IsVisible="{Binding !IsRenamingTitle}"
+                    Background="Transparent"
+                    BorderThickness="0"
+                    Padding="0"
+                    MinHeight="0"
+                    Cursor="Hand"
+                    ToolTip.Tip="Click to rename session"
+                    Command="{Binding BeginRenameTitleCommand}">
+              <TextBlock Text="{Binding SessionTitle}"
+                         FontSize="13.5"
+                         FontWeight="SemiBold"
+                         Foreground="{StaticResource TextPrimaryBrush}"
+                         MaxWidth="360"
+                         TextTrimming="CharacterEllipsis" />
+            </Button>
+
+            <TextBox IsVisible="{Binding IsRenamingTitle}"
+                     Text="{Binding RenameTitleDraft, Mode=TwoWay}"
+                     Width="260"
+                     Height="26"
+                     MinHeight="26"
+                     FontSize="12"
+                     Padding="6,2"
+                     KeyDown="OnRenameKeyDown" />
+
+            <!-- Active Project Pill + Git Branch -->
+            <Border IsVisible="{Binding HasActiveWorkspace}"
+                    Background="{StaticResource BgPanelBrush}"
+                    BorderBrush="{StaticResource BorderSubtleBrush}"
+                    BorderThickness="1"
+                    CornerRadius="4"
+                    Padding="8,3">
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <ctrl:SvgIcon IconName="folder" Width="12" Height="12" Foreground="{StaticResource AccentBlueBrush}" />
+                <TextBlock Text="{Binding ActiveWorkspaceName}" FontSize="11" Foreground="{StaticResource TextPrimaryBrush}" VerticalAlignment="Center" />
+                <StackPanel Orientation="Horizontal" Spacing="4" IsVisible="{Binding HasGitBranch}">
+                  <ctrl:SvgIcon IconName="git-branch" Width="11" Height="11" Foreground="{StaticResource AccentPurpleBrush}" />
+                  <TextBlock Text="{Binding ActiveGitBranch}" FontSize="10.5" Foreground="{StaticResource AccentPurpleBrush}" VerticalAlignment="Center" />
+                </StackPanel>
+              </StackPanel>
+            </Border>
+          </StackPanel>
+
+          <!-- Right: Icon-only Workspace & Export Actions -->
+          <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="5" VerticalAlignment="Center">
+            <Button Classes="btn"
+                    Width="28"
+                    Height="26"
+                    Padding="0"
+                    IsVisible="{Binding HasActiveWorkspace}"
+                    ToolTip.Tip="Open workspace folder in Explorer"
+                    Command="{Binding OpenWorkspaceInExplorerCommand}">
+              <ctrl:SvgIcon IconName="external-link" Width="12" Height="12" Foreground="{StaticResource TextSecondaryBrush}" />
+            </Button>
+            <Button Classes="btn"
+                    Width="28"
+                    Height="26"
+                    Padding="0"
+                    IsVisible="{Binding HasActiveWorkspace}"
+                    ToolTip.Tip="Open terminal in workspace"
+                    Command="{Binding OpenTerminalInWorkspaceCommand}">
+              <ctrl:SvgIcon IconName="terminal" Width="12" Height="12" Foreground="{StaticResource TextSecondaryBrush}" />
+            </Button>
+            <Button Classes="btn"
+                    Width="28"
+                    Height="26"
+                    Padding="0"
+                    ToolTip.Tip="Export conversation to Markdown"
+                    Command="{Binding ExportSessionMarkdownCommand}">
+              <ctrl:SvgIcon IconName="export" Width="12" Height="12" Foreground="{StaticResource TextSecondaryBrush}" />
+            </Button>
+          </StackPanel>
+        </Grid>
+      </Border>
+
+      <!-- Dismissible Preflight Reminder Banner -->
+      <Border Grid.Row="1"
+              IsVisible="{Binding ShowPreflightBanner}"
+              Background="{StaticResource AccentOrangeSoftBrush}"
+              BorderBrush="{StaticResource AccentOrangeBrush}"
+              BorderThickness="0,1,0,1"
+              Padding="16,8">
+        <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="10">
+          <ctrl:SvgIcon Grid.Column="0" IconName="alert" Width="14" Height="14" Foreground="{StaticResource AccentYellowBrush}" />
+          <TextBlock Grid.Column="1"
+                     Text="{Binding PreflightBannerText}"
+                     FontSize="11.5"
+                     Foreground="{StaticResource TextPrimaryBrush}"
+                     VerticalAlignment="Center"
+                     TextTrimming="CharacterEllipsis" />
+          <Button Grid.Column="2"
+                  Classes="btn btn-warning"
+                  Height="24"
+                  Padding="9,0"
+                  FontSize="11"
+                  Content="Configure Provider"
+                  Command="{Binding OpenProvidersSettingsCommand}" />
+          <Button Grid.Column="3"
+                  Background="Transparent"
+                  BorderThickness="0"
+                  Width="22"
+                  Height="22"
+                  Padding="0"
+                  Cursor="Hand"
+                  Command="{Binding DismissPreflightBannerCommand}">
+            <ctrl:SvgIcon IconName="x" Width="12" Height="12" Foreground="{StaticResource TextSecondaryBrush}" />
+          </Button>
+        </Grid>
+      </Border>
+
+      <!-- Timeline Message List -->
+      <chat:ChatMessageListView x:Name="MessageListControl" Grid.Row="2" />
+
+      <!-- Transparent Backdrop to close Composer Popovers -->
+      <Border Grid.Row="2"
+              Grid.RowSpan="2"
+              Background="Transparent"
+              IsVisible="{Binding HasAnyComposerPopoverOpen}"
+              PointerPressed="OnPopoverBackdropPressed" />
+
+      <!-- Modular Composer + Floating Popovers -->
+      <chat:ChatComposerView Grid.Row="3" />
+    </Grid>
+  </Grid>
+</UserControl>

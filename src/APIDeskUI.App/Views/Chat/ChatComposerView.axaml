@@ -1,0 +1,342 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ctrl="using:APIDeskUI.App.Controls"
+             xmlns:conv="using:APIDeskUI.App.Converters"
+             x:Class="APIDeskUI.App.Views.Chat.ChatComposerView">
+
+  <Grid>
+    <!-- Floating Composer Popovers -->
+    <StackPanel VerticalAlignment="Bottom"
+                Margin="18,0,18,128"
+                ZIndex="20"
+                IsVisible="{Binding HasAnyComposerPopoverOpen}">
+
+      <!-- 1. Attachments Popover (+) -->
+      <Border IsVisible="{Binding IsAttachmentsPopoverOpen}"
+              HorizontalAlignment="Left"
+              Width="240"
+              Classes="gh-card"
+              Padding="8">
+        <StackPanel Spacing="4">
+          <TextBlock Text="ATTACH CONTEXT" FontSize="10" FontWeight="SemiBold" Foreground="{StaticResource TextMutedBrush}" Margin="4,2,4,4" />
+          <Button Classes="btn" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Command="{Binding AttachImagesCommand}">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <ctrl:SvgIcon IconName="sparkles" Width="13" Height="13" Foreground="{StaticResource AccentPurpleBrush}" />
+              <TextBlock Text="Attach Images (Vision)" FontSize="11.5" VerticalAlignment="Center" />
+            </StackPanel>
+          </Button>
+          <Button Classes="btn" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Command="{Binding AttachContextFilesCommand}">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <ctrl:SvgIcon IconName="file" Width="13" Height="13" Foreground="{StaticResource AccentBlueBrush}" />
+              <TextBlock Text="Attach Text / Code Files" FontSize="11.5" VerticalAlignment="Center" />
+            </StackPanel>
+          </Button>
+        </StackPanel>
+      </Border>
+
+      <!-- 2. Local Permissions Popover -->
+      <Border IsVisible="{Binding IsPermissionsPopoverOpen}"
+              HorizontalAlignment="Left"
+              Width="360"
+              Classes="gh-card"
+              Padding="12">
+        <StackPanel Spacing="10">
+          <TextBlock Text="LOCAL TOOL PERMISSIONS" FontSize="10.5" FontWeight="SemiBold" Foreground="{StaticResource TextMutedBrush}" />
+          <ComboBox ItemsSource="{Binding ApprovalPolicyOptions}"
+                    SelectedItem="{Binding ApprovalPolicy, Mode=TwoWay}"
+                    HorizontalAlignment="Stretch" />
+          <TextBlock Text="Default is AskEveryTime. Additional allowed directories grant file tool access outside the active workspace."
+                     TextWrapping="Wrap"
+                     FontSize="11"
+                     Foreground="{StaticResource TextSecondaryBrush}" />
+          <Grid ColumnDefinitions="*,Auto">
+            <TextBlock Text="ALLOWED DIRECTORIES" FontSize="10" FontWeight="SemiBold" Foreground="{StaticResource TextMutedBrush}" VerticalAlignment="Center" />
+            <Button Grid.Column="1" Classes="btn" Height="24" Padding="8,0" FontSize="10.5" Content="+ Add Folder" Command="{Binding AddAllowedDirectoryCommand}" />
+          </Grid>
+          <ItemsControl ItemsSource="{Binding AllowedDirectories}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate>
+                <Grid ColumnDefinitions="*,Auto" Margin="0,2">
+                  <TextBlock Text="{Binding}" FontSize="11" TextTrimming="CharacterEllipsis" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center" />
+                  <Button Grid.Column="1" Background="Transparent" BorderThickness="0" Width="20" Height="20" Padding="0" Cursor="Hand"
+                          Command="{Binding $parent[UserControl].DataContext.RemoveAllowedDirectoryCommand}"
+                          CommandParameter="{Binding}">
+                    <ctrl:SvgIcon IconName="x" Width="11" Height="11" Foreground="{StaticResource AccentRedBrush}" />
+                  </Button>
+                </Grid>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+      </Border>
+
+      <!-- 3. Quick Session Parameters Popover -->
+      <Border IsVisible="{Binding IsParametersPopoverOpen}"
+              HorizontalAlignment="Right"
+              Width="350"
+              Classes="gh-card"
+              Padding="12">
+        <StackPanel Spacing="9">
+          <TextBlock Text="SESSION PARAMETERS" FontSize="10.5" FontWeight="SemiBold" Foreground="{StaticResource TextMutedBrush}" />
+
+          <StackPanel Spacing="3">
+            <TextBlock Text="System Prompt Preset" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" />
+            <ComboBox ItemsSource="{Binding PromptPresets}"
+                      SelectedItem="{Binding SessionPromptPreset, Mode=TwoWay}"
+                      HorizontalAlignment="Stretch">
+              <ComboBox.ItemTemplate>
+                <DataTemplate>
+                  <TextBlock Text="{Binding Name}" />
+                </DataTemplate>
+              </ComboBox.ItemTemplate>
+            </ComboBox>
+          </StackPanel>
+
+          <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+            <StackPanel Grid.Column="0" Spacing="3">
+              <TextBlock Text="{Binding SessionTemperature, StringFormat='Temperature ({0:0.00})'}" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" />
+              <Slider Minimum="0" Maximum="2" TickFrequency="0.1" IsSnapToTickEnabled="True" Value="{Binding SessionTemperature, Mode=TwoWay}" />
+            </StackPanel>
+            <StackPanel Grid.Column="1" Spacing="3">
+              <TextBlock Text="Reasoning Effort" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" />
+              <ComboBox ItemsSource="{Binding ReasoningOptions}"
+                        SelectedItem="{Binding SessionReasoningEffort, Mode=TwoWay}"
+                        HorizontalAlignment="Stretch" />
+            </StackPanel>
+          </Grid>
+
+          <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+            <StackPanel Grid.Column="0" Spacing="3">
+              <TextBlock Text="Max Output Tokens" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" />
+              <NumericUpDown Minimum="128" Maximum="128000" Increment="256" FormatString="0" Value="{Binding SessionMaxTokens, Mode=TwoWay}" />
+            </StackPanel>
+            <StackPanel Grid.Column="1" Spacing="3">
+              <TextBlock Text="Max Agent Steps" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" />
+              <NumericUpDown Minimum="1" Maximum="50" Increment="1" FormatString="0" Value="{Binding SessionMaxAgentSteps, Mode=TwoWay}" />
+            </StackPanel>
+          </Grid>
+        </StackPanel>
+      </Border>
+
+      <!-- 4. Tokens & Cost Popover -->
+      <Border IsVisible="{Binding IsUsagePopoverOpen}"
+              HorizontalAlignment="Right"
+              Width="360"
+              Classes="gh-card"
+              Padding="12">
+        <StackPanel Spacing="9">
+          <Grid ColumnDefinitions="*,Auto">
+            <TextBlock Text="TOKENS &amp; COST TRACKER" FontSize="10.5" FontWeight="SemiBold" Foreground="{StaticResource TextMutedBrush}" VerticalAlignment="Center" />
+            <Button Grid.Column="1" Classes="btn" Height="22" Padding="7,0" FontSize="10" Content="Reset Ledger" Command="{Binding ClearUsageLedgerCommand}" />
+          </Grid>
+
+          <Border Classes="gh-subcard" Padding="9">
+            <StackPanel Spacing="4">
+              <TextBlock Text="ACTIVE SESSION" FontSize="9.5" FontWeight="Bold" Foreground="{StaticResource AccentBlueBrush}" />
+              <TextBlock Text="{Binding SessionUsageBadgeText}" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" />
+              <TextBlock Text="{Binding SessionUsageDetailDisplay}" FontSize="10.5" Foreground="{StaticResource TextSecondaryBrush}" />
+            </StackPanel>
+          </Border>
+
+          <StackPanel Spacing="4">
+            <TextBlock Text="Today" FontSize="10" FontWeight="SemiBold" Foreground="{StaticResource TextMutedBrush}" />
+            <TextBlock Text="{Binding TodayUsageDisplay}" FontSize="11" Foreground="{StaticResource TextPrimaryBrush}" />
+
+            <TextBlock Text="This Month" FontSize="10" FontWeight="SemiBold" Foreground="{StaticResource TextMutedBrush}" Margin="0,4,0,0" />
+            <TextBlock Text="{Binding MonthUsageDisplay}" FontSize="11" Foreground="{StaticResource TextPrimaryBrush}" />
+
+            <TextBlock Text="All Time" FontSize="10" FontWeight="SemiBold" Foreground="{StaticResource TextMutedBrush}" Margin="0,4,0,0" />
+            <TextBlock Text="{Binding AllTimeUsageDisplay}" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" />
+          </StackPanel>
+        </StackPanel>
+      </Border>
+    </StackPanel>
+
+    <!-- Composer Card -->
+    <Border Margin="18,6,18,14"
+            VerticalAlignment="Bottom">
+      <Border x:Name="ComposerDropCard"
+              MaxWidth="920"
+              DragDrop.AllowDrop="True"
+              Background="{StaticResource BgPanelBrush}"
+              BorderBrush="{StaticResource BorderMainBrush}"
+              BorderThickness="1"
+              CornerRadius="8"
+              Padding="10,9">
+        <StackPanel Spacing="8">
+
+          <!-- Attached Files Chips -->
+          <ItemsControl ItemsSource="{Binding AttachedFiles}"
+                        IsVisible="{Binding AttachedFiles.Count, Converter={x:Static conv:StatusConverters.IntGreaterThanZeroToBool}}">
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate>
+                <WrapPanel />
+              </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate>
+                <Border Background="{StaticResource BgDarkerBrush}"
+                        BorderBrush="{StaticResource BorderMainBrush}"
+                        BorderThickness="1"
+                        CornerRadius="4"
+                        Padding="7,3"
+                        Margin="0,0,6,4">
+                  <StackPanel Orientation="Horizontal" Spacing="6">
+                    <ctrl:SvgIcon IconName="{Binding IconName}" Width="11" Height="11" Foreground="{StaticResource AccentBlueBrush}" />
+                    <TextBlock Text="{Binding FileName}" FontSize="11" Foreground="{StaticResource TextPrimaryBrush}" VerticalAlignment="Center" />
+                    <Button Background="Transparent" BorderThickness="0" Padding="0" Width="14" Height="14" Cursor="Hand"
+                            Command="{Binding $parent[UserControl].DataContext.RemoveAttachmentCommand}"
+                            CommandParameter="{Binding}">
+                      <ctrl:SvgIcon IconName="x" Width="10" Height="10" Foreground="{StaticResource TextMutedBrush}" />
+                    </Button>
+                  </StackPanel>
+                </Border>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+
+          <!-- Auto-grow Prompt TextBox (Enter = Send, Shift+Enter = Newline / Auto-List) -->
+          <TextBox x:Name="PromptInputBox"
+                   Text="{Binding PromptInput, Mode=TwoWay}"
+                   PlaceholderText="Ask your Custom API agent... (Enter to send, Shift+Enter for new line, drag &amp; drop files)"
+                   AcceptsReturn="True"
+                   TextWrapping="Wrap"
+                   MinHeight="38"
+                   MaxHeight="180"
+                   Padding="10,8"
+                   CornerRadius="6"
+                   VerticalContentAlignment="Top"
+                   IsEnabled="{Binding !IsGenerating}" />
+
+          <!-- Bottom Controls Row: Attachments, Mode Toggle, Provider/Model Switcher, Permissions, Params, Usage, Send/Stop -->
+          <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+
+            <!-- Left Controls: + Attach, Agent/Chat-Only Toggle, Local Permissions -->
+            <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+              <Button Classes="btn"
+                      Width="28"
+                      Height="26"
+                      Padding="0"
+                      ToolTip.Tip="Attach images or files"
+                      Command="{Binding ToggleAttachmentsPopoverCommand}">
+                <ctrl:SvgIcon IconName="plus" Width="13" Height="13" Foreground="{StaticResource TextSecondaryBrush}" />
+              </Button>
+
+              <!-- Mode Toggle: Agent vs Chat-Only -->
+              <Button Classes="btn"
+                      Height="26"
+                      Padding="9,0"
+                      ToolTip.Tip="Switch between Full Coding Agent (tools + MCP) and Chat-Only mode"
+                      Command="{Binding ToggleAgentModeCommand}">
+                <StackPanel Orientation="Horizontal" Spacing="5">
+                  <Ellipse Width="7" Height="7" Fill="{Binding ActiveMode, Converter={x:Static conv:StatusConverters.AgentModeBrush}}" />
+                  <TextBlock Text="{Binding ActiveModeLabel}" FontSize="11" FontWeight="SemiBold" VerticalAlignment="Center" />
+                </StackPanel>
+              </Button>
+
+              <Button Classes="btn"
+                      Height="26"
+                      Padding="8,0"
+                      IsVisible="{Binding IsAgentMode}"
+                      ToolTip.Tip="Tool approval policy &amp; allowed directories"
+                      Command="{Binding TogglePermissionsPopoverCommand}">
+                <StackPanel Orientation="Horizontal" Spacing="5">
+                  <ctrl:SvgIcon IconName="shield" Width="12" Height="12" Foreground="{StaticResource AccentOrangeBrush}" />
+                  <TextBlock Text="{Binding PermissionButtonLabel}" FontSize="10.5" VerticalAlignment="Center" />
+                </StackPanel>
+              </Button>
+            </StackPanel>
+
+            <!-- Center Controls: Quick Provider Profile & Model Switcher -->
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center" HorizontalAlignment="Center">
+              <ComboBox ItemsSource="{Binding AvailableProviders}"
+                        SelectedItem="{Binding SelectedProvider, Mode=TwoWay}"
+                        PlaceholderText="Select provider..."
+                        MinWidth="138"
+                        MaxWidth="180"
+                        Height="26"
+                        MinHeight="26"
+                        FontSize="11"
+                        Padding="7,2">
+                <ComboBox.ItemTemplate>
+                  <DataTemplate>
+                    <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                  </DataTemplate>
+                </ComboBox.ItemTemplate>
+              </ComboBox>
+
+              <ComboBox ItemsSource="{Binding AvailableModels}"
+                        SelectedItem="{Binding SelectedModel, Mode=TwoWay}"
+                        PlaceholderText="Select model..."
+                        MinWidth="150"
+                        MaxWidth="210"
+                        Height="26"
+                        MinHeight="26"
+                        FontSize="11"
+                        Padding="7,2">
+                <ComboBox.ItemTemplate>
+                  <DataTemplate>
+                    <TextBlock Text="{Binding EffectiveLabel}" TextTrimming="CharacterEllipsis" />
+                  </DataTemplate>
+                </ComboBox.ItemTemplate>
+              </ComboBox>
+            </StackPanel>
+
+            <!-- Right Controls: Parameters, Usage/Cost, Send / Stop -->
+            <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+              <Button Classes="btn"
+                      Width="28"
+                      Height="26"
+                      Padding="0"
+                      ToolTip.Tip="Session parameters (Temperature, Reasoning, Max Tokens)"
+                      Command="{Binding ToggleParametersPopoverCommand}">
+                <ctrl:SvgIcon IconName="sliders" Width="12" Height="12" Foreground="{StaticResource TextSecondaryBrush}" />
+              </Button>
+
+              <Button Classes="btn"
+                      Height="26"
+                      Padding="8,0"
+                      ToolTip.Tip="Tokens &amp; estimated cost summary"
+                      Command="{Binding ToggleUsagePopoverCommand}">
+                <StackPanel Orientation="Horizontal" Spacing="5">
+                  <ctrl:SvgIcon IconName="activity" Width="12" Height="12" Foreground="{StaticResource AccentGreenBrush}" />
+                  <TextBlock Text="{Binding SessionUsageBadgeText}" FontSize="10.5" VerticalAlignment="Center" />
+                </StackPanel>
+              </Button>
+
+              <Button Classes="btn btn-primary"
+                      Height="26"
+                      Padding="10,0"
+                      IsVisible="{Binding !IsGenerating}"
+                      ToolTip.Tip="Send message (Enter)"
+                      Command="{Binding SendPromptCommand}">
+                <StackPanel Orientation="Horizontal" Spacing="5">
+                  <ctrl:SvgIcon IconName="send" Width="12" Height="12" Foreground="{StaticResource TextPrimaryBrush}" />
+                  <TextBlock Text="Send" FontSize="11" VerticalAlignment="Center" />
+                </StackPanel>
+              </Button>
+
+              <Button Classes="btn btn-danger"
+                      Height="26"
+                      Padding="10,0"
+                      IsVisible="{Binding IsGenerating}"
+                      ToolTip.Tip="Stop generation"
+                      Command="{Binding StopGenerationCommand}">
+                <StackPanel Orientation="Horizontal" Spacing="5">
+                  <ctrl:SvgIcon IconName="stop" Width="12" Height="12" Foreground="{StaticResource AccentRedBrush}" />
+                  <TextBlock Text="Stop" FontSize="11" VerticalAlignment="Center" />
+                </StackPanel>
+              </Button>
+            </StackPanel>
+          </Grid>
+
+          <!-- Live Generating Status Line -->
+          <StackPanel Orientation="Horizontal" Spacing="7" IsVisible="{Binding IsGenerating}">
+            <Border Classes="spin-ring" />
+            <TextBlock Text="{Binding GeneratingStatusText}" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center" />
+          </StackPanel>
+        </StackPanel>
+      </Border>
+    </Border>
+  </Grid>
+</UserControl>

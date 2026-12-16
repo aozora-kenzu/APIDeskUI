@@ -1,0 +1,24 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="APIDeskUI.App.Views.Modals.ConfirmModal">
+
+  <Border Background="{StaticResource ModalBackdropBrush}">
+    <Border Width="420"
+            VerticalAlignment="Center"
+            HorizontalAlignment="Center"
+            Background="{StaticResource BgPanelBrush}"
+            BorderBrush="{StaticResource BorderMainBrush}"
+            BorderThickness="1"
+            CornerRadius="8"
+            Padding="20">
+      <StackPanel Spacing="14">
+        <TextBlock Text="{Binding ConfirmModalTitle}" FontSize="14.5" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" />
+        <TextBlock Text="{Binding ConfirmModalMessage}" FontSize="12" LineHeight="19" TextWrapping="Wrap" Foreground="{StaticResource TextSecondaryBrush}" />
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+          <Button Classes="btn" Content="Cancel" Command="{Binding ConfirmModalCancelCommand}" />
+          <Button Classes="btn btn-danger" Content="Confirm" Command="{Binding ConfirmModalAcceptCommand}" />
+        </StackPanel>
+      </StackPanel>
+    </Border>
+  </Border>
+</UserControl>

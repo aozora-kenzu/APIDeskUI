@@ -1,0 +1,221 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ctrl="using:APIDeskUI.App.Controls"
+             xmlns:conv="using:APIDeskUI.App.Converters"
+             x:Class="APIDeskUI.App.Views.Settings.ProvidersSettingsView">
+
+  <Grid ColumnDefinitions="235,*" ColumnSpacing="14" Margin="14">
+
+    <!-- Left Column: Saved Profiles + Quick Templates -->
+    <Border Grid.Column="0" Classes="gh-card" Padding="10">
+      <Grid RowDefinitions="Auto,*,Auto">
+        <TextBlock Grid.Row="0" Text="PROFILES" FontSize="10.5" FontWeight="Bold" Foreground="{StaticResource TextMutedBrush}" Margin="2,0,0,8" />
+
+        <ListBox Grid.Row="1"
+                 ItemsSource="{Binding Profiles}"
+                 SelectedItem="{Binding SelectedProfile, Mode=TwoWay}"
+                 Background="Transparent"
+                 BorderThickness="0">
+          <ListBox.ItemTemplate>
+            <DataTemplate>
+              <StackPanel Spacing="2" Margin="2,4">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                  <Ellipse Width="7" Height="7" Fill="{Binding Protocol, Converter={x:Static conv:StatusConverters.ProtocolBrush}}" VerticalAlignment="Center" />
+                  <TextBlock Text="{Binding Name}" FontSize="11.5" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" TextTrimming="CharacterEllipsis" />
+                </StackPanel>
+                <TextBlock Text="{Binding Protocol}" FontSize="10" Foreground="{StaticResource TextMutedBrush}" Margin="13,0,0,0" />
+              </StackPanel>
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+
+        <StackPanel Grid.Row="2" Spacing="6" Margin="0,8,0,0">
+          <Border Height="1" Background="{StaticResource BorderSubtleBrush}" />
+          <TextBlock Text="ADD FROM TEMPLATE" FontSize="10" FontWeight="SemiBold" Foreground="{StaticResource TextMutedBrush}" />
+          <ComboBox ItemsSource="{Binding Templates}"
+                    SelectedItem="{Binding SelectedTemplate, Mode=TwoWay}"
+                    PlaceholderText="Choose template..."
+                    HorizontalAlignment="Stretch">
+            <ComboBox.ItemTemplate>
+              <DataTemplate>
+                <TextBlock Text="{Binding Name}" />
+              </DataTemplate>
+            </ComboBox.ItemTemplate>
+          </ComboBox>
+          <Button Classes="btn btn-primary"
+                  HorizontalAlignment="Stretch"
+                  Content="+ Add Profile"
+                  Command="{Binding CreateProfileFromTemplateCommand}" />
+        </StackPanel>
+      </Grid>
+    </Border>
+
+    <!-- Right Column: Profile Editor -->
+    <ScrollViewer Grid.Column="1">
+      <StackPanel Spacing="12" IsVisible="{Binding HasSelectedProfile}" Margin="0,0,4,12">
+
+        <!-- Endpoint Identity & Credentials -->
+        <Border Classes="gh-card">
+          <StackPanel Spacing="10">
+            <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="6">
+              <TextBlock Text="ENDPOINT CONFIGURATION" FontSize="11" FontWeight="Bold" Foreground="{StaticResource AccentBlueBrush}" VerticalAlignment="Center" />
+              <Button Grid.Column="1" Classes="btn" Height="26" Content="Duplicate" Command="{Binding DuplicateSelectedProfileCommand}" />
+              <Button Grid.Column="2" Classes="btn btn-danger" Height="26" Content="Delete" Command="{Binding DeleteSelectedProfileCommand}" />
+            </Grid>
+
+            <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+              <StackPanel Grid.Column="0" Spacing="4">
+                <TextBlock Text="Profile Name" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" />
+                <TextBox Text="{Binding EditName, Mode=TwoWay}" PlaceholderText="e.g., OpenRouter / Local Ollama" />
+              </StackPanel>
+              <StackPanel Grid.Column="1" Spacing="4">
+                <TextBlock Text="Protocol" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" />
+                <ComboBox ItemsSource="{Binding ProtocolOptions}"
+                          SelectedItem="{Binding EditProtocol, Mode=TwoWay}"
+                          HorizontalAlignment="Stretch" />
+              </StackPanel>
+            </Grid>
+
+            <StackPanel Spacing="4">
+              <TextBlock Text="Base URL" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" />
+              <TextBox Text="{Binding EditBaseUrl, Mode=TwoWay}" PlaceholderText="https://api.openai.com/v1" />
+            </StackPanel>
+
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+              <StackPanel Grid.Column="0" Spacing="4">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <TextBlock Text="API Key (Encrypted via Windows DPAPI)" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" />
+                  <TextBlock IsVisible="{Binding HasStoredApiKey}" Text="● Stored in data/secrets.dat" FontSize="10.5" Foreground="{StaticResource AccentGreenBrush}" />
+                </StackPanel>
+                <TextBox Text="{Binding EditApiKeyInput, Mode=TwoWay}"
+                         PasswordChar="•"
+                         PlaceholderText="Enter new API key (leave blank to keep stored key)..." />
+              </StackPanel>
+              <Button Grid.Column="1"
+                      Classes="btn btn-danger"
+                      VerticalAlignment="Bottom"
+                      IsVisible="{Binding HasStoredApiKey}"
+                      Content="Clear Key"
+                      Command="{Binding ClearStoredApiKeyCommand}" />
+            </Grid>
+
+            <Grid ColumnDefinitions="*,110,Auto" ColumnSpacing="10">
+              <StackPanel Grid.Column="0" Spacing="4">
+                <TextBlock Text="Default Model ID" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" />
+                <TextBox Text="{Binding EditDefaultModel, Mode=TwoWay}" PlaceholderText="e.g., deepseek-chat / claude-sonnet-4" />
+              </StackPanel>
+              <StackPanel Grid.Column="1" Spacing="4">
+                <TextBlock Text="Timeout (sec)" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" />
+                <NumericUpDown Minimum="10" Maximum="900" Increment="15" FormatString="0" Value="{Binding EditTimeoutSeconds, Mode=TwoWay}" />
+              </StackPanel>
+              <StackPanel Grid.Column="2" VerticalAlignment="Bottom" Spacing="4">
+                <CheckBox IsChecked="{Binding EditRequiresApiKey, Mode=TwoWay}" Content="Requires API Key" />
+                <CheckBox IsChecked="{Binding EditEnabled, Mode=TwoWay}" Content="Enabled" />
+              </StackPanel>
+            </Grid>
+
+            <!-- Action Bar: Save, Test Connection, Fetch /models -->
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <Button Classes="btn btn-primary" Content="Save Profile" Command="{Binding SaveSelectedProfileCommand}" />
+              <Button Classes="btn" Content="Test Connection" IsEnabled="{Binding !IsBusy}" Command="{Binding TestConnectionCommand}" />
+              <Button Classes="btn btn-success" Content="Fetch Models (/models)" IsEnabled="{Binding !IsBusy}" Command="{Binding FetchModelsCommand}" />
+            </StackPanel>
+
+            <TextBlock IsVisible="{Binding ConnectionStatusText, Converter={x:Static conv:StatusConverters.NonEmptyStringToBool}}"
+                       Text="{Binding ConnectionStatusText}"
+                       FontSize="11"
+                       TextWrapping="Wrap"
+                       Foreground="{StaticResource TextSecondaryBrush}" />
+          </StackPanel>
+        </Border>
+
+        <!-- Default Pricing ($ / 1M Tokens) -->
+        <Border Classes="gh-card">
+          <StackPanel Spacing="8">
+            <TextBlock Text="DEFAULT ESTIMATED PRICING (USD PER 1M TOKENS)" FontSize="10.5" FontWeight="Bold" Foreground="{StaticResource TextMutedBrush}" />
+            <Grid ColumnDefinitions="*,*,*" ColumnSpacing="10">
+              <StackPanel Grid.Column="0" Spacing="3">
+                <TextBlock Text="Input ($/1M)" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" />
+                <TextBox Text="{Binding EditInputPriceText, Mode=TwoWay}" />
+              </StackPanel>
+              <StackPanel Grid.Column="1" Spacing="3">
+                <TextBlock Text="Cached Input ($/1M)" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" />
+                <TextBox Text="{Binding EditCachedPriceText, Mode=TwoWay}" />
+              </StackPanel>
+              <StackPanel Grid.Column="2" Spacing="3">
+                <TextBlock Text="Output ($/1M)" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" />
+                <TextBox Text="{Binding EditOutputPriceText, Mode=TwoWay}" />
+              </StackPanel>
+            </Grid>
+          </StackPanel>
+        </Border>
+
+        <!-- Custom HTTP Headers -->
+        <Border Classes="gh-card">
+          <StackPanel Spacing="8">
+            <TextBlock Text="CUSTOM HTTP HEADERS" FontSize="10.5" FontWeight="Bold" Foreground="{StaticResource TextMutedBrush}" />
+            <Grid ColumnDefinitions="*, *, Auto, Auto" ColumnSpacing="6">
+              <TextBox Grid.Column="0" Text="{Binding NewHeaderName, Mode=TwoWay}" PlaceholderText="Header name (e.g., X-Title)" />
+              <TextBox Grid.Column="1" Text="{Binding NewHeaderValue, Mode=TwoWay}" PlaceholderText="Header value..." />
+              <CheckBox Grid.Column="2" IsChecked="{Binding NewHeaderIsSecret, Mode=TwoWay}" Content="Secret" VerticalAlignment="Center" />
+              <Button Grid.Column="3" Classes="btn" Content="Add" Command="{Binding AddDraftHeaderCommand}" />
+            </Grid>
+
+            <ItemsControl ItemsSource="{Binding DraftHeaders}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                  <Border Classes="gh-subcard" Padding="8,5" Margin="0,2">
+                    <Grid ColumnDefinitions="150,*,Auto,Auto" ColumnSpacing="8">
+                      <TextBlock Grid.Column="0" Text="{Binding Name}" FontSize="11" FontWeight="SemiBold" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                      <TextBlock Grid.Column="1" Text="{Binding Value}" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                      <TextBlock Grid.Column="2" IsVisible="{Binding IsSecret}" Text="DPAPI SECRET" FontSize="10" Foreground="{StaticResource AccentGreenBrush}" VerticalAlignment="Center" />
+                      <Button Grid.Column="3" Background="Transparent" BorderThickness="0" Width="20" Height="20" Padding="0" Cursor="Hand"
+                              Command="{Binding $parent[UserControl].DataContext.RemoveDraftHeaderCommand}"
+                              CommandParameter="{Binding}">
+                        <ctrl:SvgIcon IconName="x" Width="11" Height="11" Foreground="{StaticResource AccentRedBrush}" />
+                      </Button>
+                    </Grid>
+                  </Border>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+        </Border>
+
+        <!-- Models Catalog (Auto-fetched + Manual Input) -->
+        <Border Classes="gh-card">
+          <StackPanel Spacing="8">
+            <TextBlock Text="MODELS CATALOG (AUTO-FETCHED + MANUAL)" FontSize="10.5" FontWeight="Bold" Foreground="{StaticResource TextMutedBrush}" />
+            <Grid ColumnDefinitions="*,*,Auto" ColumnSpacing="6">
+              <TextBox Grid.Column="0" Text="{Binding NewManualModelId, Mode=TwoWay}" PlaceholderText="Manual model ID..." />
+              <TextBox Grid.Column="1" Text="{Binding NewManualModelLabel, Mode=TwoWay}" PlaceholderText="Display name (optional)" />
+              <Button Grid.Column="2" Classes="btn" Content="+ Add Model" Command="{Binding AddManualModelCommand}" />
+            </Grid>
+
+            <ItemsControl ItemsSource="{Binding DraftModels}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                  <Border Classes="gh-subcard" Padding="8,5" Margin="0,2">
+                    <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+                      <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="8">
+                        <TextBlock Text="{Binding Id}" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" />
+                        <TextBlock Text="{Binding DisplayName}" FontSize="10.5" Foreground="{StaticResource TextMutedBrush}" />
+                      </StackPanel>
+                      <TextBlock Grid.Column="1" IsVisible="{Binding IsManual}" Text="MANUAL" FontSize="9.5" Foreground="{StaticResource AccentPurpleBrush}" VerticalAlignment="Center" />
+                      <Button Grid.Column="2" Background="Transparent" BorderThickness="0" Width="20" Height="20" Padding="0" Cursor="Hand"
+                              Command="{Binding $parent[UserControl].DataContext.RemoveDraftModelCommand}"
+                              CommandParameter="{Binding}">
+                        <ctrl:SvgIcon IconName="x" Width="11" Height="11" Foreground="{StaticResource AccentRedBrush}" />
+                      </Button>
+                    </Grid>
+                  </Border>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+        </Border>
+
+      </StackPanel>
+    </ScrollViewer>
+  </Grid>
+</UserControl>

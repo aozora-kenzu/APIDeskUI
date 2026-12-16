@@ -1,0 +1,95 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ctrl="using:APIDeskUI.App.Controls"
+             xmlns:conv="using:APIDeskUI.App.Converters"
+             xmlns:settings="using:APIDeskUI.App.Views.Settings"
+             x:Class="APIDeskUI.App.Views.Modals.SettingsModal">
+
+  <Border Background="{StaticResource ModalBackdropBrush}">
+    <Border Width="940"
+            Height="660"
+            VerticalAlignment="Center"
+            HorizontalAlignment="Center"
+            Background="{StaticResource BgBaseBrush}"
+            BorderBrush="{StaticResource BorderMainBrush}"
+            BorderThickness="1"
+            CornerRadius="8"
+            ClipToBounds="True">
+      <Grid RowDefinitions="Auto,Auto,*">
+
+        <!-- Modal Header -->
+        <Border Grid.Row="0" Background="{StaticResource BgDarkerBrush}" Padding="16,12">
+          <Grid ColumnDefinitions="Auto,*,Auto">
+            <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+              <ctrl:SvgIcon IconName="settings" Width="16" Height="16" Foreground="{StaticResource AccentBlueBrush}" />
+              <TextBlock Text="Settings &amp; Configuration" FontSize="14" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" />
+            </StackPanel>
+            <Button Grid.Column="2" Classes="btn" Width="28" Height="28" Padding="0" Command="{Binding CloseSettingsModalCommand}">
+              <ctrl:SvgIcon IconName="x" Width="13" Height="13" Foreground="{StaticResource TextSecondaryBrush}" />
+            </Button>
+          </Grid>
+        </Border>
+
+        <!-- Zed-style Tab Bar: General | Providers & Models | Parameters | MCP & Tools -->
+        <Border Grid.Row="1"
+                Background="{StaticResource BgPanelBrush}"
+                BorderBrush="{StaticResource BorderSubtleBrush}"
+                BorderThickness="0,1,0,1">
+          <StackPanel Orientation="Horizontal">
+            <Button Classes="zed-tab"
+                    Classes.active="{Binding ActiveSettingsTab, Converter={x:Static conv:EqualsParameterConverter.Instance}, ConverterParameter=General}"
+                    Command="{Binding SelectSettingsTabCommand}"
+                    CommandParameter="General">
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <ctrl:SvgIcon IconName="sliders" Width="13" Height="13" />
+                <TextBlock Text="General" VerticalAlignment="Center" />
+              </StackPanel>
+            </Button>
+
+            <Button Classes="zed-tab"
+                    Classes.active="{Binding ActiveSettingsTab, Converter={x:Static conv:EqualsParameterConverter.Instance}, ConverterParameter=Providers}"
+                    Command="{Binding SelectSettingsTabCommand}"
+                    CommandParameter="Providers">
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <ctrl:SvgIcon IconName="plug" Width="13" Height="13" />
+                <TextBlock Text="Providers &amp; Models" VerticalAlignment="Center" />
+              </StackPanel>
+            </Button>
+
+            <Button Classes="zed-tab"
+                    Classes.active="{Binding ActiveSettingsTab, Converter={x:Static conv:EqualsParameterConverter.Instance}, ConverterParameter=Parameters}"
+                    Command="{Binding SelectSettingsTabCommand}"
+                    CommandParameter="Parameters">
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <ctrl:SvgIcon IconName="cpu" Width="13" Height="13" />
+                <TextBlock Text="Parameters" VerticalAlignment="Center" />
+              </StackPanel>
+            </Button>
+
+            <Button Classes="zed-tab"
+                    Classes.active="{Binding ActiveSettingsTab, Converter={x:Static conv:EqualsParameterConverter.Instance}, ConverterParameter=Mcp}"
+                    Command="{Binding SelectSettingsTabCommand}"
+                    CommandParameter="Mcp">
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <ctrl:SvgIcon IconName="wrench" Width="13" Height="13" />
+                <TextBlock Text="MCP &amp; Tools" VerticalAlignment="Center" />
+              </StackPanel>
+            </Button>
+          </StackPanel>
+        </Border>
+
+        <!-- Tab Content -->
+        <Grid Grid.Row="2">
+          <settings:GeneralSettingsView DataContext="{Binding Settings}"
+                                        IsVisible="{Binding $parent[UserControl].DataContext.ActiveSettingsTab, Converter={x:Static conv:EqualsParameterConverter.Instance}, ConverterParameter=General}" />
+          <settings:ProvidersSettingsView DataContext="{Binding Providers}"
+                                          IsVisible="{Binding $parent[UserControl].DataContext.ActiveSettingsTab, Converter={x:Static conv:EqualsParameterConverter.Instance}, ConverterParameter=Providers}" />
+          <settings:ParametersSettingsView DataContext="{Binding Parameters}"
+                                           IsVisible="{Binding $parent[UserControl].DataContext.ActiveSettingsTab, Converter={x:Static conv:EqualsParameterConverter.Instance}, ConverterParameter=Parameters}" />
+          <settings:McpToolsSettingsView DataContext="{Binding McpTools}"
+                                         IsVisible="{Binding $parent[UserControl].DataContext.ActiveSettingsTab, Converter={x:Static conv:EqualsParameterConverter.Instance}, ConverterParameter=Mcp}" />
+        </Grid>
+      </Grid>
+    </Border>
+  </Border>
+</UserControl>

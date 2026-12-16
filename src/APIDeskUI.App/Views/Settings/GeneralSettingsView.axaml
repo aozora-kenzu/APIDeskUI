@@ -1,0 +1,96 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ctrl="using:APIDeskUI.App.Controls"
+             x:Class="APIDeskUI.App.Views.Settings.GeneralSettingsView">
+
+  <ScrollViewer Padding="16">
+    <StackPanel Spacing="14" MaxWidth="760">
+
+      <!-- Behavior & Defaults -->
+      <Border Classes="gh-card">
+        <StackPanel Spacing="10">
+          <TextBlock Text="WORKSPACE &amp; AGENT DEFAULTS" FontSize="11" FontWeight="Bold" Foreground="{StaticResource AccentBlueBrush}" />
+
+          <Grid ColumnDefinitions="*,*" ColumnSpacing="14">
+            <StackPanel Grid.Column="0" Spacing="4">
+              <TextBlock Text="Default Composer Mode" FontSize="11.5" Foreground="{StaticResource TextSecondaryBrush}" />
+              <ComboBox ItemsSource="{Binding AgentModeOptions}"
+                        SelectedItem="{Binding DefaultAgentMode, Mode=TwoWay}"
+                        HorizontalAlignment="Stretch" />
+            </StackPanel>
+            <StackPanel Grid.Column="1" Spacing="4">
+              <TextBlock Text="Default Tool Approval Policy" FontSize="11.5" Foreground="{StaticResource TextSecondaryBrush}" />
+              <ComboBox ItemsSource="{Binding ApprovalPolicyOptions}"
+                        SelectedItem="{Binding ApprovalPolicy, Mode=TwoWay}"
+                        HorizontalAlignment="Stretch" />
+            </StackPanel>
+          </Grid>
+
+          <CheckBox IsChecked="{Binding ShowSetupModalOnStartup, Mode=TwoWay}"
+                    Content="Show guided Setup Checklist on startup if no provider / API key is configured" />
+        </StackPanel>
+      </Border>
+
+      <!-- Desktop Notifications & Sound -->
+      <Border Classes="gh-card">
+        <StackPanel Spacing="10">
+          <Grid ColumnDefinitions="*,Auto">
+            <TextBlock Text="NOTIFICATIONS &amp; SOUND" FontSize="11" FontWeight="Bold" Foreground="{StaticResource AccentBlueBrush}" VerticalAlignment="Center" />
+            <Button Grid.Column="1" Classes="btn" Height="26" Padding="10,0" Content="Test Notification" Command="{Binding TestNotificationCommand}" />
+          </Grid>
+
+          <CheckBox IsChecked="{Binding EnableDesktopNotifications, Mode=TwoWay}"
+                    Content="Enable native Windows desktop notifications (Completed, Approval Required, Error)" />
+          <CheckBox IsChecked="{Binding EnableNotificationSound, Mode=TwoWay}"
+                    Content="Play embedded notification chime (Assets/Sounds/notification.wav)" />
+          <CheckBox IsChecked="{Binding NotifyOnlyWhenUnfocused, Mode=TwoWay}"
+                    Content="Notify only when APIDeskUI window is unfocused or minimized" />
+        </StackPanel>
+      </Border>
+
+      <!-- Portable Updates & Data Directory -->
+      <Border Classes="gh-card">
+        <StackPanel Spacing="10">
+          <TextBlock Text="PORTABLE UPDATES &amp; STORAGE" FontSize="11" FontWeight="Bold" Foreground="{StaticResource AccentBlueBrush}" />
+
+          <CheckBox IsChecked="{Binding AutoCheckUpdatesOnStartup, Mode=TwoWay}"
+                    Content="Automatically check GitHub Releases for APIDeskUI updates on startup" />
+
+          <Border Classes="gh-subcard">
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+              <StackPanel Grid.Column="0" Spacing="3" VerticalAlignment="Center">
+                <TextBlock Text="{Binding CurrentVersionDisplay, StringFormat='Installed Version: {0}'}" FontSize="11.5" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" />
+                <TextBlock Text="{Binding UpdateStatusMessage}" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" TextWrapping="Wrap" />
+              </StackPanel>
+              <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                <Button Classes="btn"
+                        Content="Check Updates"
+                        IsEnabled="{Binding !IsCheckingUpdates}"
+                        Command="{Binding CheckForUpdatesCommand}" />
+                <Button Classes="btn btn-success"
+                        Content="Update &amp; Restart"
+                        IsVisible="{Binding CanSelfUpdate}"
+                        IsEnabled="{Binding !IsApplyingUpdate}"
+                        Command="{Binding UpdateAndRestartCommand}" />
+              </StackPanel>
+            </Grid>
+          </Border>
+
+          <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+            <TextBlock Grid.Column="0"
+                       Text="{Binding DataDirectoryPath, StringFormat='Portable Data Folder: {0}'}"
+                       FontSize="11"
+                       Foreground="{StaticResource TextMutedBrush}"
+                       TextTrimming="CharacterEllipsis"
+                       VerticalAlignment="Center" />
+            <Button Grid.Column="1" Classes="btn" Height="26" Content="Open data/" Command="{Binding OpenDataFolderCommand}" />
+          </Grid>
+        </StackPanel>
+      </Border>
+
+      <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+        <Button Classes="btn btn-primary" Content="Save General Settings" Command="{Binding SaveGeneralSettingsCommand}" />
+      </StackPanel>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

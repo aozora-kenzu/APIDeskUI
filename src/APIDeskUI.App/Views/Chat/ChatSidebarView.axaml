@@ -1,0 +1,289 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ctrl="using:APIDeskUI.App.Controls"
+             xmlns:conv="using:APIDeskUI.App.Converters"
+             x:Class="APIDeskUI.App.Views.Chat.ChatSidebarView">
+
+  <Border Width="268"
+          Background="{StaticResource BgPanelBrush}"
+          BorderBrush="{StaticResource BorderSubtleBrush}"
+          BorderThickness="0,0,1,0">
+    <Grid RowDefinitions="Auto,*,Auto">
+
+      <!-- Search & New Chat Bar -->
+      <StackPanel Grid.Row="0" Spacing="8" Margin="10,10,10,8">
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
+          <TextBox Grid.Column="0"
+                   Text="{Binding SidebarSearchQuery, Mode=TwoWay}"
+                   PlaceholderText="Search projects &amp; chats..."
+                   FontSize="11.5"
+                   Height="28"
+                   MinHeight="28"
+                   Padding="8,4" />
+          <Button Grid.Column="1"
+                  Classes="btn btn-primary"
+                  Width="28"
+                  Height="28"
+                  Padding="0"
+                  ToolTip.Tip="New standalone chat"
+                  Command="{Binding NewStandaloneChatCommand}">
+            <ctrl:SvgIcon IconName="plus" Width="13" Height="13" Foreground="{StaticResource TextPrimaryBrush}" />
+          </Button>
+        </Grid>
+      </StackPanel>
+
+      <!-- Scrollable Projects + Standalone Chats -->
+      <ScrollViewer Grid.Row="1" Padding="8,2,8,8">
+        <StackPanel Spacing="14">
+
+          <!-- PROJECTS SECTION -->
+          <StackPanel Spacing="4">
+            <Grid ColumnDefinitions="*,Auto,Auto" Margin="4,0,2,2">
+              <TextBlock Grid.Column="0"
+                         Text="PROJECTS"
+                         FontSize="10.5"
+                         FontWeight="SemiBold"
+                         Foreground="{StaticResource TextMutedBrush}"
+                         VerticalAlignment="Center" />
+              <Button Grid.Column="1"
+                      Background="Transparent"
+                      BorderThickness="0"
+                      Width="22"
+                      Height="22"
+                      Padding="0"
+                      Cursor="Hand"
+                      ToolTip.Tip="Collapse all projects"
+                      Command="{Binding CollapseAllProjectsCommand}">
+                <ctrl:SvgIcon IconName="chevrons-up" Width="12" Height="12" Foreground="{StaticResource TextSecondaryBrush}" />
+              </Button>
+              <Button Grid.Column="2"
+                      Background="Transparent"
+                      BorderThickness="0"
+                      Width="22"
+                      Height="22"
+                      Padding="0"
+                      Cursor="Hand"
+                      ToolTip.Tip="Add project folder"
+                      Command="{Binding AddProjectWorkspaceCommand}">
+                <ctrl:SvgIcon IconName="plus" Width="12" Height="12" Foreground="{StaticResource TextSecondaryBrush}" />
+              </Button>
+            </Grid>
+
+            <ItemsControl ItemsSource="{Binding ProjectGroups}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                  <StackPanel Spacing="2" Margin="0,1">
+                    <Border Background="{StaticResource BgBaseBrush}"
+                            BorderBrush="{StaticResource BorderSubtleBrush}"
+                            BorderThickness="1"
+                            CornerRadius="5"
+                            Padding="6,5">
+                      <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="5">
+                        <Button Grid.Column="0"
+                                Background="Transparent"
+                                BorderThickness="0"
+                                Padding="2,0"
+                                MinHeight="0"
+                                Cursor="Hand"
+                                Command="{Binding ToggleExpandCommand}">
+                          <TextBlock Text="{Binding IsExpanded, Converter={x:Static conv:StatusConverters.BoolToChevron}}"
+                                     FontSize="11"
+                                     Foreground="{StaticResource TextSecondaryBrush}" />
+                        </Button>
+                        <Button Grid.Column="1"
+                                Background="Transparent"
+                                BorderThickness="0"
+                                Padding="0"
+                                MinHeight="0"
+                                HorizontalAlignment="Stretch"
+                                HorizontalContentAlignment="Left"
+                                Cursor="Hand"
+                                ToolTip.Tip="{Binding FolderPath}"
+                                Command="{Binding ToggleExpandCommand}">
+                          <StackPanel Orientation="Horizontal" Spacing="6">
+                            <ctrl:SvgIcon IconName="folder-code" Width="13" Height="13" Foreground="{StaticResource AccentBlueBrush}" />
+                            <TextBlock Text="{Binding Name}"
+                                       FontSize="11.5"
+                                       FontWeight="SemiBold"
+                                       TextTrimming="CharacterEllipsis"
+                                       Foreground="{StaticResource TextPrimaryBrush}" />
+                          </StackPanel>
+                        </Button>
+                        <Button Grid.Column="2"
+                                Background="Transparent"
+                                BorderThickness="0"
+                                Width="20"
+                                Height="20"
+                                Padding="0"
+                                Cursor="Hand"
+                                ToolTip.Tip="New chat in this project"
+                                Command="{Binding $parent[UserControl].DataContext.NewProjectChatCommand}"
+                                CommandParameter="{Binding}">
+                          <ctrl:SvgIcon IconName="plus" Width="11" Height="11" Foreground="{StaticResource TextSecondaryBrush}" />
+                        </Button>
+                        <Button Grid.Column="3"
+                                Background="Transparent"
+                                BorderThickness="0"
+                                Width="20"
+                                Height="20"
+                                Padding="0"
+                                Cursor="Hand"
+                                ToolTip.Tip="Remove project from sidebar"
+                                Command="{Binding $parent[UserControl].DataContext.RemoveProjectWorkspaceCommand}"
+                                CommandParameter="{Binding}">
+                          <ctrl:SvgIcon IconName="x" Width="10" Height="10" Foreground="{StaticResource TextMutedBrush}" />
+                        </Button>
+                      </Grid>
+                    </Border>
+
+                    <!-- Sessions inside Project -->
+                    <ItemsControl ItemsSource="{Binding Sessions}"
+                                  IsVisible="{Binding IsExpanded}"
+                                  Margin="14,2,0,2">
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                          <Border CornerRadius="4" Padding="6,4" Margin="0,1" Background="Transparent">
+                            <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="4">
+                              <Button Grid.Column="0"
+                                      Background="Transparent"
+                                      BorderThickness="0"
+                                      Padding="0"
+                                      MinHeight="0"
+                                      HorizontalAlignment="Stretch"
+                                      HorizontalContentAlignment="Left"
+                                      Cursor="Hand"
+                                      Command="{Binding $parent[UserControl].DataContext.SelectSessionCommand}"
+                                      CommandParameter="{Binding}">
+                                <TextBlock Text="{Binding Title}"
+                                           FontSize="11"
+                                           TextTrimming="CharacterEllipsis"
+                                           Foreground="{StaticResource TextSecondaryBrush}" />
+                              </Button>
+                              <TextBlock Grid.Column="1"
+                                         Text="{Binding RelativeTimeDisplay}"
+                                         FontSize="10"
+                                         Foreground="{StaticResource TextMutedBrush}"
+                                         VerticalAlignment="Center" />
+                              <Button Grid.Column="2"
+                                      Background="Transparent"
+                                      BorderThickness="0"
+                                      Width="18"
+                                      Height="18"
+                                      Padding="0"
+                                      Cursor="Hand"
+                                      ToolTip.Tip="Delete session"
+                                      Command="{Binding $parent[UserControl].DataContext.DeleteSessionCommand}"
+                                      CommandParameter="{Binding}">
+                                <ctrl:SvgIcon IconName="trash" Width="10" Height="10" Foreground="{StaticResource TextMutedBrush}" />
+                              </Button>
+                            </Grid>
+                          </Border>
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                  </StackPanel>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+
+          <!-- STANDALONE CHATS SECTION -->
+          <StackPanel Spacing="4">
+            <Grid ColumnDefinitions="*,Auto" Margin="4,0,2,2">
+              <TextBlock Grid.Column="0"
+                         Text="CHATS"
+                         FontSize="10.5"
+                         FontWeight="SemiBold"
+                         Foreground="{StaticResource TextMutedBrush}"
+                         VerticalAlignment="Center" />
+            </Grid>
+
+            <ItemsControl ItemsSource="{Binding StandaloneSessions}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                  <Border CornerRadius="4" Padding="7,5" Margin="0,1" Background="Transparent">
+                    <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="6">
+                      <ctrl:SvgIcon Grid.Column="0" IconName="chat" Width="12" Height="12" Foreground="{StaticResource TextMutedBrush}" />
+                      <Button Grid.Column="1"
+                              Background="Transparent"
+                              BorderThickness="0"
+                              Padding="0"
+                              MinHeight="0"
+                              HorizontalAlignment="Stretch"
+                              HorizontalContentAlignment="Left"
+                              Cursor="Hand"
+                              Command="{Binding $parent[UserControl].DataContext.SelectSessionCommand}"
+                              CommandParameter="{Binding}">
+                        <TextBlock Text="{Binding Title}"
+                                   FontSize="11.5"
+                                   TextTrimming="CharacterEllipsis"
+                                   Foreground="{StaticResource TextPrimaryBrush}" />
+                      </Button>
+                      <TextBlock Grid.Column="2"
+                                 Text="{Binding RelativeTimeDisplay}"
+                                 FontSize="10"
+                                 Foreground="{StaticResource TextMutedBrush}"
+                                 VerticalAlignment="Center" />
+                      <Button Grid.Column="3"
+                              Background="Transparent"
+                              BorderThickness="0"
+                              Width="18"
+                              Height="18"
+                              Padding="0"
+                              Cursor="Hand"
+                              ToolTip.Tip="Delete session"
+                              Command="{Binding $parent[UserControl].DataContext.DeleteSessionCommand}"
+                              CommandParameter="{Binding}">
+                        <ctrl:SvgIcon IconName="trash" Width="10" Height="10" Foreground="{StaticResource TextMutedBrush}" />
+                      </Button>
+                    </Grid>
+                  </Border>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+
+        </StackPanel>
+      </ScrollViewer>
+
+      <!-- Sidebar Footer: Settings & About -->
+      <Border Grid.Row="2"
+              BorderBrush="{StaticResource BorderSubtleBrush}"
+              BorderThickness="0,1,0,0"
+              Padding="8,7">
+        <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="6">
+          <Button Grid.Column="0"
+                  Classes="btn"
+                  Height="28"
+                  HorizontalAlignment="Stretch"
+                  HorizontalContentAlignment="Left"
+                  Padding="9,0"
+                  Command="{Binding OpenProvidersSettingsCommand}">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <ctrl:SvgIcon IconName="plug" Width="13" Height="13" Foreground="{StaticResource AccentBlueBrush}" />
+              <TextBlock Text="Providers &amp; API" FontSize="11.5" VerticalAlignment="Center" />
+            </StackPanel>
+          </Button>
+          <Button Grid.Column="1"
+                  Classes="btn"
+                  Width="28"
+                  Height="28"
+                  Padding="0"
+                  ToolTip.Tip="Settings &amp; Configuration"
+                  Command="{Binding OpenGeneralSettingsCommand}">
+            <ctrl:SvgIcon IconName="settings" Width="13" Height="13" Foreground="{StaticResource TextSecondaryBrush}" />
+          </Button>
+          <Button Grid.Column="2"
+                  Classes="btn"
+                  Width="28"
+                  Height="28"
+                  Padding="0"
+                  ToolTip.Tip="About APIDeskUI"
+                  Command="{Binding OpenAboutCommand}">
+            <ctrl:SvgIcon IconName="info" Width="13" Height="13" Foreground="{StaticResource TextSecondaryBrush}" />
+          </Button>
+        </Grid>
+      </Border>
+    </Grid>
+  </Border>
+</UserControl>

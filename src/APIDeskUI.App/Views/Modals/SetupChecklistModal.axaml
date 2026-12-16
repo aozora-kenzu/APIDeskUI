@@ -1,0 +1,68 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ctrl="using:APIDeskUI.App.Controls"
+             xmlns:conv="using:APIDeskUI.App.Converters"
+             x:Class="APIDeskUI.App.Views.Modals.SetupChecklistModal">
+
+  <Border Background="{StaticResource ModalBackdropBrush}">
+    <Border Width="600"
+            VerticalAlignment="Center"
+            HorizontalAlignment="Center"
+            Background="{StaticResource BgPanelBrush}"
+            BorderBrush="{StaticResource BorderMainBrush}"
+            BorderThickness="1"
+            CornerRadius="8"
+            Padding="22">
+      <StackPanel Spacing="14">
+
+        <Grid ColumnDefinitions="Auto,*,Auto">
+          <Image Source="avares://APIDeskUI/Assets/appicon.png" Width="38" Height="38" Margin="0,0,12,0" />
+          <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
+            <TextBlock Text="APIDeskUI Startup Preflight" FontSize="15" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" />
+            <TextBlock Text="{Binding PreflightResult.SummaryMessage}" FontSize="11.5" Foreground="{StaticResource TextSecondaryBrush}" TextWrapping="Wrap" />
+          </StackPanel>
+          <Button Grid.Column="2" Classes="btn" Width="28" Height="28" Padding="0" VerticalAlignment="Top" Command="{Binding CloseSetupModalCommand}">
+            <ctrl:SvgIcon IconName="x" Width="13" Height="13" Foreground="{StaticResource TextSecondaryBrush}" />
+          </Button>
+        </Grid>
+
+        <Border Classes="gh-subcard" Padding="12">
+          <StackPanel Spacing="8">
+            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+              <Ellipse Width="8" Height="8" Fill="{Binding PreflightStatus, Converter={x:Static conv:StatusConverters.PreflightStatusBrush}}" VerticalAlignment="Center" />
+              <TextBlock Grid.Column="1" Text="Custom API Provider &amp; Credentials" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" />
+              <TextBlock Grid.Column="2" Text="{Binding PreflightBadgeText}" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" />
+            </Grid>
+
+            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+              <ctrl:SvgIcon IconName="terminal" Width="13" Height="13" Foreground="{StaticResource AccentBlueBrush}" />
+              <TextBlock Grid.Column="1" Text="PowerShell 7 (pwsh) for Agent Terminal Tool" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" />
+              <TextBlock Grid.Column="2"
+                         Text="{Binding PowerShellStatusDisplay}"
+                         FontSize="11"
+                         Foreground="{StaticResource TextSecondaryBrush}" />
+            </Grid>
+          </StackPanel>
+        </Border>
+
+        <StackPanel Spacing="6">
+          <TextBlock Text="QUICK-START WITH A PROVIDER TEMPLATE" FontSize="10.5" FontWeight="Bold" Foreground="{StaticResource TextMutedBrush}" />
+          <WrapPanel Orientation="Horizontal">
+            <Button Classes="btn" Margin="0,0,6,6" Content="OpenRouter" Command="{Binding QuickCreateTemplateAndOpenSettingsCommand}" CommandParameter="template-openrouter" />
+            <Button Classes="btn" Margin="0,0,6,6" Content="DeepSeek" Command="{Binding QuickCreateTemplateAndOpenSettingsCommand}" CommandParameter="template-deepseek" />
+            <Button Classes="btn" Margin="0,0,6,6" Content="Ollama (Local)" Command="{Binding QuickCreateTemplateAndOpenSettingsCommand}" CommandParameter="template-ollama" />
+            <Button Classes="btn" Margin="0,0,6,6" Content="LM Studio" Command="{Binding QuickCreateTemplateAndOpenSettingsCommand}" CommandParameter="template-lmstudio" />
+            <Button Classes="btn" Margin="0,0,6,6" Content="Anthropic" Command="{Binding QuickCreateTemplateAndOpenSettingsCommand}" CommandParameter="template-anthropic" />
+            <Button Classes="btn" Margin="0,0,6,6" Content="Google Gemini" Command="{Binding QuickCreateTemplateAndOpenSettingsCommand}" CommandParameter="template-gemini" />
+            <Button Classes="btn" Margin="0,0,6,6" Content="Custom Endpoint" Command="{Binding QuickCreateTemplateAndOpenSettingsCommand}" CommandParameter="template-custom" />
+          </WrapPanel>
+        </StackPanel>
+
+        <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+          <Button Grid.Column="1" Classes="btn btn-primary" Content="Open Provider Settings" Command="{Binding OpenSettingsModalCommand}" CommandParameter="Providers" />
+          <Button Grid.Column="2" Classes="btn" Content="Continue" Command="{Binding CloseSetupModalCommand}" />
+        </Grid>
+      </StackPanel>
+    </Border>
+  </Border>
+</UserControl>

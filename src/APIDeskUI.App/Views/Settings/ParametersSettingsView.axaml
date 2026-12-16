@@ -1,0 +1,80 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="APIDeskUI.App.Views.Settings.ParametersSettingsView">
+
+  <ScrollViewer Padding="16">
+    <StackPanel Spacing="14" MaxWidth="760">
+
+      <Border Classes="gh-card">
+        <StackPanel Spacing="10">
+          <TextBlock Text="INFERENCE PARAMETERS (GLOBAL DEFAULTS)" FontSize="11" FontWeight="Bold" Foreground="{StaticResource AccentBlueBrush}" />
+
+          <Grid ColumnDefinitions="*,*" ColumnSpacing="14">
+            <StackPanel Grid.Column="0" Spacing="4">
+              <TextBlock Text="{Binding TemperatureDisplay, StringFormat='Temperature: {0}'}" FontSize="11.5" Foreground="{StaticResource TextSecondaryBrush}" />
+              <Slider Minimum="0" Maximum="2" TickFrequency="0.05" IsSnapToTickEnabled="True" Value="{Binding Temperature, Mode=TwoWay}" />
+            </StackPanel>
+            <StackPanel Grid.Column="1" Spacing="4">
+              <TextBlock Text="{Binding TopPDisplay, StringFormat='Top P: {0}'}" FontSize="11.5" Foreground="{StaticResource TextSecondaryBrush}" />
+              <Slider Minimum="0.05" Maximum="1" TickFrequency="0.05" IsSnapToTickEnabled="True" Value="{Binding TopP, Mode=TwoWay}" />
+            </StackPanel>
+          </Grid>
+
+          <Grid ColumnDefinitions="*,*,*" ColumnSpacing="12">
+            <StackPanel Grid.Column="0" Spacing="4">
+              <TextBlock Text="Max Output Tokens" FontSize="11.5" Foreground="{StaticResource TextSecondaryBrush}" />
+              <NumericUpDown Minimum="128" Maximum="128000" Increment="256" FormatString="0" Value="{Binding MaxOutputTokens, Mode=TwoWay}" />
+            </StackPanel>
+            <StackPanel Grid.Column="1" Spacing="4">
+              <TextBlock Text="Reasoning Effort" FontSize="11.5" Foreground="{StaticResource TextSecondaryBrush}" />
+              <ComboBox ItemsSource="{Binding ReasoningEffortOptions}"
+                        SelectedItem="{Binding ReasoningEffort, Mode=TwoWay}"
+                        HorizontalAlignment="Stretch" />
+            </StackPanel>
+            <StackPanel Grid.Column="2" Spacing="4">
+              <TextBlock Text="Max Agent Steps" FontSize="11.5" Foreground="{StaticResource TextSecondaryBrush}" />
+              <NumericUpDown Minimum="1" Maximum="50" Increment="1" FormatString="0" Value="{Binding MaxAgentSteps, Mode=TwoWay}" />
+            </StackPanel>
+          </Grid>
+        </StackPanel>
+      </Border>
+
+      <Border Classes="gh-card">
+        <StackPanel Spacing="10">
+          <TextBlock Text="SYSTEM PROMPT &amp; PRESETS" FontSize="11" FontWeight="Bold" Foreground="{StaticResource AccentBlueBrush}" />
+
+          <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+            <ComboBox Grid.Column="0"
+                      ItemsSource="{Binding Presets}"
+                      SelectedItem="{Binding SelectedPreset, Mode=TwoWay}"
+                      HorizontalAlignment="Stretch">
+              <ComboBox.ItemTemplate>
+                <DataTemplate>
+                  <TextBlock Text="{Binding Name}" />
+                </DataTemplate>
+              </ComboBox.ItemTemplate>
+            </ComboBox>
+            <Button Grid.Column="1" Classes="btn btn-danger" Content="Delete Preset" Command="{Binding DeleteSelectedPresetCommand}" />
+          </Grid>
+
+          <TextBox Text="{Binding SystemPrompt, Mode=TwoWay}"
+                   AcceptsReturn="True"
+                   TextWrapping="Wrap"
+                   MinHeight="130"
+                   MaxHeight="220"
+                   VerticalContentAlignment="Top"
+                   PlaceholderText="System instructions sent to the model..." />
+
+          <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+            <TextBox Grid.Column="0" Text="{Binding NewPresetName, Mode=TwoWay}" PlaceholderText="Save current prompt as new preset name..." />
+            <Button Grid.Column="1" Classes="btn" Content="+ Save Preset" Command="{Binding AddCustomPresetCommand}" />
+          </Grid>
+        </StackPanel>
+      </Border>
+
+      <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+        <Button Classes="btn btn-primary" Content="Save Parameters" Command="{Binding SaveParametersCommand}" />
+      </StackPanel>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

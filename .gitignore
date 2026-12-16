@@ -1,0 +1,38 @@
+# Build artifacts
+bin/
+obj/
+dist/
+publish/
+
+# Portable runtime data (contains DPAPI-encrypted API keys, profiles, sessions & local cache - NEVER commit)
+data/
+*.db
+*.sqlite
+*.sqlite3
+
+# IDE & user files
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+*.DotSettings.user
+
+# Environment & secrets
+.env
+.env.*
+appsettings.Local.json
+settings.json
+secrets.dat
+
+# Temporary planning & review notes (keep repo root clean)
+PLAN.md
+REVIEW.md
+
+# Release automation scratch
+RELEASE_NOTES.md
+*.nupkg
+*.snupkg
+*.log
