@@ -2,7 +2,7 @@
 
 <img src="src/APIDeskUI.App/Assets/appicon.png" alt="APIDeskUI Logo" width="96" height="96" />
 
-<h1>APIDeskUI v1 (v1.0.1)</h1>
+<h1>APIDeskUI v1 (v1.0.2)</h1>
 
 <p><strong>Portable Windows Desktop Coding Agent &amp; Chat Workspace for Multi-Protocol Custom LLM APIs</strong><br />
 Built with <strong>.NET 10</strong> + <strong>Avalonia UI 12</strong> &middot; Zero Edge / WebView2 Overhead &middot; Styled with Zed-Inspired GitHub Dark UI &amp; Ioskeley Mono</p>
@@ -69,7 +69,7 @@ Connect cloud aggregators, private enterprise gateways, or local inference serve
 - **Model Context Protocol (MCP) Client (`stdio` & `HTTP/SSE`)**
   Configure local stdio and remote Streamable HTTP/SSE MCP servers directly in Settings, auto-discover tool schemas, and expose them inside the coding agent as `mcp__<server>__<tool>`.
 - **Zed-Inspired GitHub Dark UI & Multimodal Composer**
-  Frameless custom titlebar, collapsible sidebar (`Ctrl+B`) separating **Projects** (default collapsed + Collapse All) and standalone **Chats**, chronological timeline with collapsible **Reasoning** and **Activity Tree** groups, multimodal image/file attachments (file picker + drag-and-drop), inline quick switchers for Provider/Model, popovers for Session Parameters, Local Permissions, and Tokens & Cost ledger, Live Logs drawer, native Windows desktop notifications + embedded chime, and custom dark modals (zero OS `MessageBox`).
+  Frameless custom titlebar, collapsible sidebar (`Ctrl+B`) separating **Projects** (default collapsed + Collapse All) and standalone **Chats**, chronological timeline with collapsible **Reasoning** and **Activity Tree** groups, multimodal image/file attachments (file picker + drag-and-drop), inline quick switchers for Provider/Model, popovers for Session Parameters, Local Permissions, and Tokens & Cost ledger, Live Logs drawer, native Windows desktop notifications + embedded chime, instant **Force Smooth Animations** / **Reduced Motion** controls (overriding Windows *Animation effects* Off without restart), and custom dark modals (zero OS `MessageBox`).
 - **DPAPI Security, Secret Redaction & Portable Self-Updater**
   Encrypts all API keys, secret custom HTTP headers, and MCP server `Env`/header credentials in `data/secrets.dat` via Windows DPAPI, redacts secrets automatically across Live Logs, daily log files, persisted/loaded sessions, and Markdown exports, enforces single-instance locking per portable folder, and supports SHA-256 verified **Update & Restart** with automatic backup & rollback without touching `./data/`.
 
@@ -83,14 +83,14 @@ Connect cloud aggregators, private enterprise gateways, or local inference serve
 | **Provider Management** | Multi-profile CRUD, duplicate/delete, quick templates (OpenRouter, DeepSeek, Ollama, LM Studio, OpenAI, Anthropic, Gemini, Custom), Connection Test, automatic `/models` discovery + manual model entry, custom HTTP headers (plain & DPAPI-secret), per-model USD pricing |
 | **Coding Agent & Tools** | `Agent` / `Chat-Only` mode toggle, `read_file`, `write_file`, `edit_file` (unified diff), `list_directory`, `search_files`, `run_command` (PowerShell 7 / fallback 5.1, exit-0 stderr clean handling), `WorkspacePathGuard` (anti-traversal & symlink/junction canonicalization), interactive `Allow Once` / `Allow for Session` / `Deny` approval cards |
 | **MCP Client** | Local `stdio` JSON-RPC framing & remote Streamable `HTTP/SSE` client, live tool discovery, `mcp__<server>__<tool>` routing, per-server enable/disable & DPAPI-encrypted env/header configuration |
-| **Session & UX** | Projects & standalone Chats sidebar (`Ctrl+B`), inline session rename, Git branch indicator, open folder/terminal shortcuts, Markdown export, portable SHA-256 deduplicated multimodal attachments (`data/attachments/`, drag & drop), `Enter` to send / `Shift+Enter` auto-list continuation, Tokens & Cost tracker (Session / Today / Month / All Time) |
+| **Session & UX** | Projects & standalone Chats sidebar (`Ctrl+B`), inline session rename, Git branch indicator, open folder/terminal shortcuts, Markdown export, portable SHA-256 deduplicated multimodal attachments (`data/attachments/`, drag & drop), `Enter` to send / `Shift+Enter` auto-list continuation, Tokens & Cost tracker (Session / Today / Month / All Time), instant `ForceSmoothAnimations` / `ReducedMotion` toggle |
 | **Portability & Ops** | Single-file self-contained `win-x64` `.exe`, single-instance named mutex per portable folder, `./data/` portable storage, monitor-clamped window-state restoration (`Maximized` preserved), native Windows Notification Center + embedded chime, secret-redacted Live Logs drawer, GitHub Releases SHA-256 **Update & Restart** with `.bak` rollback |
 
 ---
 
 ## Portable Setup & Directory Layout
 
-Download either the standalone `APIDeskUI.exe` or the portable `APIDeskUI-v1.0.1-win-x64-portable.zip` archive from the [Releases](https://github.com/aozora-kenzu/APIDeskUI/releases) page (verified via `APIDeskUI.exe.sha256`) and place `APIDeskUI.exe` in any writable folder (e.g., `D:\Tools\APIDeskUI\`).
+Download either the standalone `APIDeskUI.exe` or the portable `APIDeskUI-v1.0.2-win-x64-portable.zip` archive from the [Releases](https://github.com/aozora-kenzu/APIDeskUI/releases) page (verified via `APIDeskUI.exe.sha256`) and place `APIDeskUI.exe` in any writable folder (e.g., `D:\Tools\APIDeskUI\`).
 
 All configuration, encrypted credentials, chat sessions, usage ledgers, exports, updates, and logs are stored strictly inside the portable `data/` directory beside `APIDeskUI.exe` — with **zero** Windows Registry writes and **zero** `%AppData%` footprint:
 
@@ -149,11 +149,11 @@ APIDeskUI/
 │   ├── APIDeskUI.Core/        # Pure .NET 10 engine: OpenAI/Anthropic/Gemini adapters, SSE & ThinkTag parser,
 │   │                          # DPAPI secret store, SecretMasker, WorkspacePathGuard, 6 Built-in Tools,
 │   │                          # Agent Orchestrator, Approval Coordinator, MCP Client (stdio & HTTP/SSE),
-│   │                          # UsageCostService, SessionStore, StartupPreflight, SingleInstanceCoordinator & Self-Updater
+│   │                          # UsageCostService, SessionStore, StartupPreflight, SingleInstanceCoordinator, UiAnimationPolicy & Self-Updater
 │   └── APIDeskUI.App/         # Avalonia UI 12 MVVM desktop shell, GitHub Dark theme, embedded Ioskeley Mono,
 │                              # 42 embedded Hugeicons SVGs, MarkdownBlockViewer, WindowsNotificationService & modals
 ├── tests/
-│   └── APIDeskUI.Core.Tests/  # Offline deterministic xUnit test suite (83 tests across all core modules)
+│   └── APIDeskUI.Core.Tests/  # Offline deterministic xUnit test suite (93 tests across all core modules)
 └── scripts/
     ├── generate-icon.ps1      # Programmatic multi-size icon.ico & appicon.png generator
     └── publish.ps1            # Single-file win-x64 release publisher + SHA-256 checksum generator

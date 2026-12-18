@@ -7,6 +7,7 @@ using Avalonia.Platform;
 using Avalonia.Platform.Storage;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
+using APIDeskUI.App.Controls;
 using APIDeskUI.App.Services;
 using APIDeskUI.App.ViewModels;
 using APIDeskUI.Core.Models;
@@ -38,11 +39,13 @@ public partial class MainWindow : Window
         DataContext = _vm;
 
         WirePlatformDelegates();
+        ApplyAnimationPolicy();
         ApplySavedWindowState();
 
         PropertyChanged += OnWindowPropertyChanged;
         PositionChanged += OnWindowPositionChanged;
         Opened += OnWindowOpened;
+        Activated += OnWindowActivated;
         Closing += OnWindowClosing;
         KeyDown += OnWindowKeyDown;
     }
@@ -133,6 +136,7 @@ public partial class MainWindow : Window
         _vm.NotifyDesktop = (title, message, kind, forceTest) =>
             _desktopNotifications.Notify(this, _vm.CurrentSettings, title, message, kind, forceTest);
         _vm.RequestWindowClose = Close;
+        _vm.AnimationPreferencesChanged = ApplyAnimationPolicy;
 
         // Dengar sinyal aktivasi dari instance kedua agar jendela utama dipulihkan dan muncul toast in-app
         Program.SingleInstance?.StartActivationListener(() =>
@@ -150,6 +154,31 @@ public partial class MainWindow : Window
                 _vm.ShowToast("Already Running", "APIDeskUI is already open in this portable directory.", ToastKind.Info);
             });
         });
+    }
+
+    private void OnWindowActivated(object? sender, EventArgs e)
+    {
+        ApplyAnimationPolicy();
+    }
+
+    private void ApplyAnimationPolicy()
+    {
+        void Apply()
+        {
+            var enabled = _vm.EffectiveAnimationsEnabled;
+            Classes.Set("smooth-animations", enabled);
+            MarkdownBlockViewer.SmoothStreamingEnabled = enabled;
+            _vm.Settings.RefreshAnimationStatus();
+        }
+
+        if (Dispatcher.UIThread.CheckAccess())
+        {
+            Apply();
+        }
+        else
+        {
+            Dispatcher.UIThread.Post(Apply);
+        }
     }
 
     private void ApplySavedWindowState()

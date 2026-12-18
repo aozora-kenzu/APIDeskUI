@@ -40,4 +40,8 @@ public sealed class AppSettings
 
     // Otomatis memeriksa pembaruan APIDeskUI saat startup
     public bool AutoCheckUpdatesOnStartup { get; set; } = true;
+
+    // Paksa animasi, transisi, & streaming UI tetap mulus meski "Animation effects" Windows dimatikan (mutually exclusive dengan ReducedMotion)
+    public bool ForceSmoothAnimations { get; set; } = true;
+    public bool ReducedMotion { get; set; } = false;
 }

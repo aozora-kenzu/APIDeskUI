@@ -59,7 +59,8 @@ public sealed partial class MainWindowViewModel : ObservableObject
             ShowToast,
             (t, m, k, force) => NotifyDesktop?.Invoke(t, m, k, force),
             OnUpdateCheckCompleted,
-            () => RequestWindowClose?.Invoke());
+            () => RequestWindowClose?.Invoke(),
+            () => AnimationPreferencesChanged?.Invoke());
 
         Chat = new ChatViewModel(
             CurrentSettings,
@@ -121,6 +122,12 @@ public sealed partial class MainWindowViewModel : ObservableObject
     }
     public Action<string, string, DesktopNotificationKind, bool>? NotifyDesktop { get; set; }
     public Action? RequestWindowClose { get; set; }
+    public Action? AnimationPreferencesChanged { get; set; }
+
+    public bool EffectiveAnimationsEnabled => UiAnimationPolicy.ResolveEffectiveAnimationsEnabled(
+        CurrentSettings.ForceSmoothAnimations,
+        CurrentSettings.ReducedMotion,
+        UiAnimationPolicy.IsWindowsClientAreaAnimationEnabled());
 
     // Titlebar & Window State
     [ObservableProperty] private bool _isMaximized;

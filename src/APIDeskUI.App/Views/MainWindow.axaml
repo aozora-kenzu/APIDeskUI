@@ -181,7 +181,8 @@
                   IsHitTestVisible="True">
       <ItemsControl.ItemTemplate>
         <DataTemplate>
-          <Border Background="{StaticResource BgPanelBrush}"
+          <Border Classes="toast-card"
+                  Background="{StaticResource BgPanelBrush}"
                   BorderBrush="{Binding Kind, Converter={x:Static conv:StatusConverters.ToastKindBrush}}"
                   BorderThickness="3,1,1,1"
                   CornerRadius="6"

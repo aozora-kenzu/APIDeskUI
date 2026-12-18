@@ -280,6 +280,11 @@
     <Setter Property="BorderThickness" Value="2,2,0,0" />
     <Setter Property="BorderBrush" Value="{StaticResource AccentBlueBrush}" />
     <Setter Property="RenderTransformOrigin" Value="50%,50%" />
+  </Style>
+
+  <!-- ==================== SMOOTH ANIMATIONS (OVERRIDE OS ANIMATION EFFECTS OFF) ==================== -->
+  <!-- Aktif saat ForceSmoothAnimations aktif atau mengikuti OS On; langsung nonaktif tanpa restart saat ReducedMotion aktif -->
+  <Style Selector="Window.smooth-animations Border.spin-ring">
     <Style.Animations>
       <Animation Duration="0:0:0.85" IterationCount="INFINITE">
         <KeyFrame Cue="0%">
@@ -290,6 +295,62 @@
         </KeyFrame>
       </Animation>
     </Style.Animations>
+  </Style>
+
+  <Style Selector="Window.smooth-animations Border.toast-card">
+    <Style.Animations>
+      <Animation Duration="0:0:0.16" FillMode="Forward">
+        <KeyFrame Cue="0%">
+          <Setter Property="Opacity" Value="0" />
+        </KeyFrame>
+        <KeyFrame Cue="100%">
+          <Setter Property="Opacity" Value="1" />
+        </KeyFrame>
+      </Animation>
+    </Style.Animations>
+  </Style>
+
+  <Style Selector="Window.smooth-animations Button.btn /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Transitions">
+      <Transitions>
+        <BrushTransition Property="Background" Duration="0:0:0.12" />
+        <BrushTransition Property="BorderBrush" Duration="0:0:0.12" />
+      </Transitions>
+    </Setter>
+  </Style>
+
+  <Style Selector="Window.smooth-animations Button.zed-tab /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Transitions">
+      <Transitions>
+        <BrushTransition Property="Background" Duration="0:0:0.12" />
+        <BrushTransition Property="BorderBrush" Duration="0:0:0.12" />
+      </Transitions>
+    </Setter>
+  </Style>
+
+  <Style Selector="Window.smooth-animations Button.win-ctrl /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Transitions">
+      <Transitions>
+        <BrushTransition Property="Background" Duration="0:0:0.1" />
+      </Transitions>
+    </Setter>
+  </Style>
+
+  <Style Selector="Window.smooth-animations TextBox /template/ Border#PART_BorderElement">
+    <Setter Property="Transitions">
+      <Transitions>
+        <BrushTransition Property="BorderBrush" Duration="0:0:0.12" />
+      </Transitions>
+    </Setter>
+  </Style>
+
+  <Style Selector="Window.smooth-animations ComboBox /template/ Border#Background">
+    <Setter Property="Transitions">
+      <Transitions>
+        <BrushTransition Property="Background" Duration="0:0:0.12" />
+        <BrushTransition Property="BorderBrush" Duration="0:0:0.12" />
+      </Transitions>
+    </Setter>
   </Style>
 
 </Styles>

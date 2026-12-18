@@ -82,6 +82,7 @@ public sealed class PortableStorageService
                 }
 
                 settings.DefaultParameters ??= new Models.Providers.ModelParameters();
+                UiAnimationPolicy.NormalizeSettings(settings);
                 return settings;
             }
             catch

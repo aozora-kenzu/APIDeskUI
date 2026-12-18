@@ -21,8 +21,10 @@ public sealed partial class SettingsViewModel : ObservableObject
     private readonly Action<string, string, DesktopNotificationKind, bool> _dispatchDesktopNotification;
     private readonly Action<AppUpdateCheckResult> _onUpdateResultChanged;
     private readonly Action _requestAppExit;
+    private readonly Action? _onAnimationSettingsChanged;
 
     private AppUpdateCheckResult? _latestUpdateResult;
+    private bool _isLoadingSettings;
 
     public SettingsViewModel(
         AppSettings settings,
@@ -32,7 +34,8 @@ public sealed partial class SettingsViewModel : ObservableObject
         Action<string, string, ToastKind> notifyToast,
         Action<string, string, DesktopNotificationKind, bool> dispatchDesktopNotification,
         Action<AppUpdateCheckResult> onUpdateResultChanged,
-        Action requestAppExit)
+        Action requestAppExit,
+        Action? onAnimationSettingsChanged = null)
     {
         _settings = settings;
         _storage = storage;
@@ -42,6 +45,7 @@ public sealed partial class SettingsViewModel : ObservableObject
         _dispatchDesktopNotification = dispatchDesktopNotification;
         _onUpdateResultChanged = onUpdateResultChanged;
         _requestAppExit = requestAppExit;
+        _onAnimationSettingsChanged = onAnimationSettingsChanged;
 
         ReleaseUrl = $"https://github.com/{RepoOwner}/{RepoName}/releases";
         LoadFromSettings();
@@ -57,6 +61,8 @@ public sealed partial class SettingsViewModel : ObservableObject
     [ObservableProperty] private bool _enableNotificationSound = true;
     [ObservableProperty] private bool _notifyOnlyWhenUnfocused = true;
     [ObservableProperty] private bool _autoCheckUpdatesOnStartup = true;
+    [ObservableProperty] private bool _forceSmoothAnimations = true;
+    [ObservableProperty] private bool _reducedMotion;
 
     [ObservableProperty] private bool _isCheckingUpdates;
     [ObservableProperty] private bool _isApplyingUpdate;
@@ -67,29 +73,98 @@ public sealed partial class SettingsViewModel : ObservableObject
     public string CurrentVersionDisplay => $"v{AppVersionInfo.CurrentVersion}";
     public string AppDirectoryPath => _storage.BaseDirectory;
     public string DataDirectoryPath => _storage.DataDirectory;
+    public string AnimationStatusDisplay => UiAnimationPolicy.DescribeEffectiveMode(
+        ForceSmoothAnimations,
+        ReducedMotion,
+        UiAnimationPolicy.IsWindowsClientAreaAnimationEnabled());
+
+    public void RefreshAnimationStatus() => OnPropertyChanged(nameof(AnimationStatusDisplay));
+
+    partial void OnForceSmoothAnimationsChanged(bool value)
+    {
+        if (_isLoadingSettings)
+        {
+            OnPropertyChanged(nameof(AnimationStatusDisplay));
+            return;
+        }
+
+        _isLoadingSettings = true;
+        try
+        {
+            if (value && ReducedMotion)
+            {
+                ReducedMotion = false;
+            }
+
+            UiAnimationPolicy.ApplyForceSmoothToggle(_settings, value);
+        }
+        finally
+        {
+            _isLoadingSettings = false;
+        }
+
+        _saveSettings();
+        OnPropertyChanged(nameof(AnimationStatusDisplay));
+        _onAnimationSettingsChanged?.Invoke();
+    }
+
+    partial void OnReducedMotionChanged(bool value)
+    {
+        if (_isLoadingSettings)
+        {
+            OnPropertyChanged(nameof(AnimationStatusDisplay));
+            return;
+        }
+
+        _isLoadingSettings = true;
+        try
+        {
+            if (value && ForceSmoothAnimations)
+            {
+                ForceSmoothAnimations = false;
+            }
+
+            UiAnimationPolicy.ApplyReducedMotionToggle(_settings, value);
+        }
+        finally
+        {
+            _isLoadingSettings = false;
+        }
+
+        _saveSettings();
+        OnPropertyChanged(nameof(AnimationStatusDisplay));
+        _onAnimationSettingsChanged?.Invoke();
+    }
 
     public void LoadFromSettings()
     {
-        DefaultAgentMode = _settings.DefaultAgentMode;
-        ApprovalPolicy = _settings.ApprovalPolicy;
-        ShowSetupModalOnStartup = _settings.ShowSetupModalOnStartup;
-        EnableDesktopNotifications = _settings.EnableDesktopNotifications;
-        EnableNotificationSound = _settings.EnableNotificationSound;
-        NotifyOnlyWhenUnfocused = _settings.NotifyOnlyWhenUnfocused;
-        AutoCheckUpdatesOnStartup = _settings.AutoCheckUpdatesOnStartup;
+        _isLoadingSettings = true;
+        try
+        {
+            UiAnimationPolicy.NormalizeSettings(_settings);
+            DefaultAgentMode = _settings.DefaultAgentMode;
+            ApprovalPolicy = _settings.ApprovalPolicy;
+            ShowSetupModalOnStartup = _settings.ShowSetupModalOnStartup;
+            EnableDesktopNotifications = _settings.EnableDesktopNotifications;
+            EnableNotificationSound = _settings.EnableNotificationSound;
+            NotifyOnlyWhenUnfocused = _settings.NotifyOnlyWhenUnfocused;
+            AutoCheckUpdatesOnStartup = _settings.AutoCheckUpdatesOnStartup;
+            ForceSmoothAnimations = _settings.ForceSmoothAnimations;
+            ReducedMotion = _settings.ReducedMotion;
+        }
+        finally
+        {
+            _isLoadingSettings = false;
+        }
+
+        OnPropertyChanged(nameof(AnimationStatusDisplay));
     }
 
     [RelayCommand]
     private void SaveGeneralSettings()
     {
-        _settings.DefaultAgentMode = DefaultAgentMode;
-        _settings.ApprovalPolicy = ApprovalPolicy;
-        _settings.ShowSetupModalOnStartup = ShowSetupModalOnStartup;
-        _settings.EnableDesktopNotifications = EnableDesktopNotifications;
-        _settings.EnableNotificationSound = EnableNotificationSound;
-        _settings.NotifyOnlyWhenUnfocused = NotifyOnlyWhenUnfocused;
-        _settings.AutoCheckUpdatesOnStartup = AutoCheckUpdatesOnStartup;
-        _saveSettings();
+        SaveGeneralSettingsSilent();
+        _onAnimationSettingsChanged?.Invoke();
         _notifyToast("Settings Saved", "General preferences saved to data/settings.json.", ToastKind.Success);
     }
 
@@ -199,6 +274,9 @@ public sealed partial class SettingsViewModel : ObservableObject
         _settings.EnableNotificationSound = EnableNotificationSound;
         _settings.NotifyOnlyWhenUnfocused = NotifyOnlyWhenUnfocused;
         _settings.AutoCheckUpdatesOnStartup = AutoCheckUpdatesOnStartup;
+        _settings.ForceSmoothAnimations = ForceSmoothAnimations;
+        _settings.ReducedMotion = ReducedMotion;
+        UiAnimationPolicy.NormalizeSettings(_settings);
         _saveSettings();
     }
 }

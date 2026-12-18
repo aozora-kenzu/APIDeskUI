@@ -7,6 +7,7 @@ using Avalonia.Input.Platform;
 using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Threading;
+using APIDeskUI.Core.Services;
 
 namespace APIDeskUI.App.Controls;
 
@@ -34,6 +35,9 @@ public sealed partial class MarkdownBlockViewer : StackPanel
 
     public static readonly StyledProperty<bool> IsStreamingProperty =
         AvaloniaProperty.Register<MarkdownBlockViewer, bool>(nameof(IsStreaming), defaultValue: false);
+
+    // Mengontrol kelancaran cadence streaming Markdown secara instan saat ForceSmoothAnimations / ReducedMotion diubah
+    public static bool SmoothStreamingEnabled { get; set; } = true;
 
     private DispatcherTimer? _streamDebounceTimer;
     private bool _pendingRebuild;
@@ -81,9 +85,10 @@ public sealed partial class MarkdownBlockViewer : StackPanel
         }
 
         _pendingRebuild = true;
+        var targetInterval = TimeSpan.FromMilliseconds(UiAnimationPolicy.GetStreamDebounceIntervalMs(SmoothStreamingEnabled));
         if (_streamDebounceTimer is null)
         {
-            _streamDebounceTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(55) };
+            _streamDebounceTimer = new DispatcherTimer { Interval = targetInterval };
             _streamDebounceTimer.Tick += (_, _) =>
             {
                 _streamDebounceTimer?.Stop();
@@ -93,6 +98,10 @@ public sealed partial class MarkdownBlockViewer : StackPanel
                     RebuildBlocks();
                 }
             };
+        }
+        else if (_streamDebounceTimer.Interval != targetInterval)
+        {
+            _streamDebounceTimer.Interval = targetInterval;
         }
 
         if (!_streamDebounceTimer.IsEnabled)
