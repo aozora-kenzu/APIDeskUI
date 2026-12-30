@@ -166,7 +166,7 @@ APIDeskUI/
 - **Developer:** Aozora Kenzu
 - **Organization:** AKZ Team
 - **Email:** [aozora@botsec.dev](mailto:aozora@botsec.dev)
-- **Website:** [https://botsec.dev](https://botsec.dev)
+- **Website:** [https://akzhub.dev](https://akzhub.dev)
 - **Telegram:** [@AozoraKZ](https://t.me/AozoraKZ)
 - **Repository:** [aozora-kenzu/APIDeskUI](https://github.com/aozora-kenzu/APIDeskUI)
 
